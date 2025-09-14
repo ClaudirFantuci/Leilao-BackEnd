@@ -1,4 +1,4 @@
-# PW Spring IFPR - Backend de Leilão
+# PW Spring IFPR - Backend de Leilão- Em desenvolvimento
 
 ## Visão Geral
 
