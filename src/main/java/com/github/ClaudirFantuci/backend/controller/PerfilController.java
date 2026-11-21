@@ -24,6 +24,11 @@ public class PerfilController {
     @Autowired
     private PerfilService perfilService;
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Perfil> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(perfilService.buscarPorId(id));
+    }
+
     @GetMapping
     public ResponseEntity<List<Perfil>> buscarTodos() {
         return ResponseEntity.ok(perfilService.buscarTodos());

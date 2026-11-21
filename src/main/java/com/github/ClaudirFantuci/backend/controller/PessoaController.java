@@ -25,6 +25,11 @@ public class PessoaController {
     @Autowired
     private PessoaService pessoaService;
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Pessoa> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(pessoaService.buscarPorId(id));
+    }
+
     @GetMapping
     public ResponseEntity<List<Pessoa>> buscarTodos() {
         return ResponseEntity.ok(pessoaService.buscarTodos());

@@ -20,6 +20,9 @@ public class Feedback {
 
     private String comentario;
 
+    @jakarta.validation.constraints.NotNull
+    @jakarta.validation.constraints.Min(1)
+    @jakarta.validation.constraints.Max(5)
     private Integer nota;
 
     private LocalDateTime dataHora;
@@ -28,4 +31,8 @@ public class Feedback {
     @JoinColumn(name = "id_pessoa_destinatario")
     @NotNull(message = "{validation.destinatario.notnull}")
     private Pessoa destinatario;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "id_pessoa_autor")
+    private Pessoa autor;
 }

@@ -23,7 +23,7 @@ import lombok.Setter;
 @Entity
 @Data
 @Table(name = "pessoa")
-@JsonIgnoreProperties({ "authorities" })
+@JsonIgnoreProperties({ "authorities", "password", "codigoValidacao", "validadeCodigoValidacao", "pessoaPerfil", "categorias", "leiloes", "lances", "feedbacks", "feedbacksRecebidos" })
 public class Pessoa implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -34,6 +34,7 @@ public class Pessoa implements UserDetails {
 
     @NotBlank(message = "{validation.email.notblank}")
     @Email(message = "{validation.email.notvalid}")
+    @Column(unique = true)
     private String email;
 
     @JsonIgnore
@@ -78,6 +79,7 @@ public class Pessoa implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (pessoaPerfil == null) return List.of();
         return pessoaPerfil.stream()
                 .map(user -> new SimpleGrantedAuthority(user.getPerfil().getTipo().name()))
                 .collect(Collectors.toList());

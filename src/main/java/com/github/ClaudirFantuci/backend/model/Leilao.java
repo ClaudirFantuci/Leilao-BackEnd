@@ -11,6 +11,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+@com.fasterxml.jackson.annotation.JsonIgnoreProperties({"imagens", "lances", "pagamento"})
 @Entity
 @Data
 @NoArgsConstructor
@@ -40,9 +41,11 @@ public class Leilao {
     private String observacao;
 
     @NotNull(message = "{validation.valorIncremento.notnull}")
+    @jakarta.validation.constraints.Positive
     private Float valorIncremento;
 
     @NotNull(message = "{validation.lanceMinimo.notnull}")
+    @jakarta.validation.constraints.Positive
     private Float lanceMinimo;
 
     @ManyToOne

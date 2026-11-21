@@ -19,7 +19,7 @@ public class PerfilService {
     public Perfil alterar(Perfil perfil) {
 
         Perfil perfilBanco = buscarPorId(perfil.getId());
-        perfilBanco.setNome(perfil.getNome());
+        perfilBanco.setTipo(perfil.getTipo());
         return perfilRepository.save(perfilBanco);
     }
 
@@ -30,7 +30,7 @@ public class PerfilService {
 
     public Perfil buscarPorId(Long id) {
         return perfilRepository.findById(id)
-                .orElseThrow();
+                .orElseThrow(() -> new com.github.ClaudirFantuci.backend.exception.NotFoundException("Perfil não encontrado"));
     }
 
     public List<Perfil> buscarTodos() {

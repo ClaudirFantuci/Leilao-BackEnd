@@ -16,6 +16,7 @@ public class Pagamento {
     private Long id;
 
     @NotNull(message = "{validation.valor.notnull}")
+    @jakarta.validation.constraints.Positive
     private Float valor;
 
     private LocalDateTime dataHora;

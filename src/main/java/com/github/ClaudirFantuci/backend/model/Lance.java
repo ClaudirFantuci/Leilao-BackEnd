@@ -15,6 +15,7 @@ public class Lance {
     private Long id;
 
     @NotNull(message = "{validation.valorLance.notnull}")
+    @jakarta.validation.constraints.Positive
     private Float valorLance;
 
     private LocalDateTime dataHora;

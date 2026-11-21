@@ -22,10 +22,11 @@ public class PessoaPerfil {
 
     @ManyToOne
     @JoinColumn(name = "id_perfil")
+    @jakarta.validation.constraints.NotNull
     private Perfil perfil;
 
     @ManyToOne
     @JoinColumn(name = "id_pessoa")
-    @JsonIgnore
+    @jakarta.validation.constraints.NotNull
     private Pessoa pessoa;
 }
