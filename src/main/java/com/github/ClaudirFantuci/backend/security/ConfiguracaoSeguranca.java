@@ -45,13 +45,11 @@ public class ConfiguracaoSeguranca {
         http.csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/autenticacao/**").permitAll()
-                        .requestMatchers("/categoria/**").permitAll()
-                        .requestMatchers("/leilao/public").permitAll()
-                        .requestMatchers("/pessoa").permitAll()
-                        .requestMatchers("/perfil").permitAll()
-                        /* .requestMatchers("/api/pessoa/**").hasRole("ADMIN") */
+                        .requestMatchers("/autenticacao/login", "/autenticacao/cadastro",
+                                "/autenticacao/recuperar", "/autenticacao/redefinir").permitAll()
+                        .requestMatchers("/pessoa/**", "/perfil/**", "/pessoa-perfil/**", "/pagamento/**").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
+                .exceptionHandling(errors -> errors.authenticationEntryPoint((req, res, ex) -> res.sendError(401)))
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
@@ -62,7 +60,7 @@ public class ConfiguracaoSeguranca {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:3000"));
+        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);

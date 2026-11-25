@@ -33,15 +33,21 @@ public class GlobalExceptionHandler {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .toList();
         ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Erro de validação",
-                ex.getMessage(),
+                "Confira os campos informados",
                 request.getDescription(false), detalhes);
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(org.springframework.security.core.AuthenticationException.class)
+    public ResponseEntity<ErrorResponse> credenciaisInvalidas(Exception ex, WebRequest request) {
+        return ResponseEntity.status(401).body(new ErrorResponse(401, "Autenticação", "Credenciais inválidas",
+                request.getDescription(false), null));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> global(Exception ex, WebRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), "erro interno",
-                ex.getMessage(),
+                "Não foi possível concluir a solicitação",
                 request.getDescription(false), null);
         return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
     }
