@@ -22,5 +22,6 @@ public class Imagem {
 
     @ManyToOne
     @JoinColumn(name = "id_leilao")
+    @jakarta.validation.constraints.NotNull
     private Leilao leilao;
 }

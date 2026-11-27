@@ -26,5 +26,6 @@ public class Lance {
 
     @ManyToOne
     @JoinColumn(name = "id_leilao")
+    @jakarta.validation.constraints.NotNull
     private Leilao leilao;
 }

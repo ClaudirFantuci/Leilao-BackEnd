@@ -5,4 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.github.ClaudirFantuci.backend.model.Lance;
 
 public interface LanceRepository extends JpaRepository<Lance, Long> {
+    @org.springframework.data.jpa.repository.Query("select max(l.valorLance) from Lance l where l.leilao.id = :leilao and (:ignorar is null or l.id <> :ignorar)")
+    Float maiorValor(@org.springframework.data.repository.query.Param("leilao") Long leilao,
+            @org.springframework.data.repository.query.Param("ignorar") Long ignorar);
 }

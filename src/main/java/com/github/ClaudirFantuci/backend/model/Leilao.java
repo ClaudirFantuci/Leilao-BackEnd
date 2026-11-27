@@ -30,8 +30,10 @@ public class Leilao {
 
     private String descricaoDetalhada;
 
+    @NotNull
     private LocalDateTime dataHoraInicio;
 
+    @NotNull
     private LocalDateTime dataHoraFim;
 
     @Enumerated(EnumType.STRING)
@@ -64,6 +66,6 @@ public class Leilao {
 
     @ManyToOne
     @JoinColumn(name = "id_pessoa")
-    @NotNull(message = "{validation.publicador.notnull}")
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
     private Pessoa publicador;
 }

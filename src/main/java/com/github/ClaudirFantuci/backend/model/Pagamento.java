@@ -26,5 +26,6 @@ public class Pagamento {
 
     @OneToOne
     @JoinColumn(name = "id_leilao")
+    @jakarta.validation.constraints.NotNull
     private Leilao leilao;
 }

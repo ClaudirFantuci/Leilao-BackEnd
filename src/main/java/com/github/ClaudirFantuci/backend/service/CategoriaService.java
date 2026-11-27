@@ -1,0 +1,54 @@
+package com.github.ClaudirFantuci.backend.service;
+
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import lombok.RequiredArgsConstructor;
+import com.github.ClaudirFantuci.backend.model.Categoria;
+import com.github.ClaudirFantuci.backend.repository.CategoriaRepository;
+import com.github.ClaudirFantuci.backend.exception.NotFoundException;
+import com.github.ClaudirFantuci.backend.exception.BusinessException;
+import com.github.ClaudirFantuci.backend.security.AuthPessoaProvider;
+
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class CategoriaService {
+    private final CategoriaRepository repository;
+    private final AuthPessoaProvider autenticacao;
+
+    public List<Categoria> buscarTodos() {
+        return repository.findAll();
+    }
+
+    public Categoria buscarPorId(Long id) {
+        return repository.findById(id).orElseThrow(() -> new NotFoundException("Registro não encontrado"));
+    }
+
+    public Categoria inserir(Categoria dados) {
+        dados.setId(null);
+        dados.setCriador(autenticacao.getUsuarioAutenticado());
+        return repository.save(dados);
+    }
+
+    public Categoria alterar(Long id, Categoria dados) {
+        var registro = buscarPorId(id);
+        verificarDono(registro);
+        registro.setNome(dados.getNome());
+        registro.setObservacao(dados.getObservacao());
+        return repository.save(registro);
+    }
+
+    public void remover(Long id) {
+        var registro = buscarPorId(id);
+        verificarDono(registro);
+        repository.delete(registro);
+    }
+
+    private void verificarDono(Categoria registro) {
+        var dono = registro.getCriador();
+        if (dono == null || !dono.getId().equals(autenticacao.getUsuarioAutenticado().getId())) {
+            throw new BusinessException("Apenas o responsável pode modificar este registro");
+        }
+    }
+}
