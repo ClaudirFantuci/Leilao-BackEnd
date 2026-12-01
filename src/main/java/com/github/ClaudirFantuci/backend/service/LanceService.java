@@ -12,15 +12,15 @@ import com.github.ClaudirFantuci.backend.security.AuthPessoaProvider;
 import com.github.ClaudirFantuci.backend.repository.LeilaoRepository;
 
 @Service
-@Transactional
+@Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
 @RequiredArgsConstructor
 public class LanceService {
     private final LanceRepository repository;
     private final AuthPessoaProvider autenticacao;
     private final LeilaoRepository leiloes;
 
-    public List<Lance> buscarTodos() {
-        return repository.findAll();
+    public List<Lance> buscarTodos(Long leilao) {
+        return leilao == null ? repository.findAll() : repository.findByLeilaoIdOrderByValorLanceDesc(leilao);
     }
 
     public Lance buscarPorId(Long id) {
@@ -47,7 +47,16 @@ public class LanceService {
     public void remover(Long id) {
         var registro = buscarPorId(id);
         verificarDono(registro);
+        validarRetirada(registro);
         repository.delete(registro);
+    }
+
+    private void validarRetirada(Lance registro) {
+        var leilao = leiloes.bloquear(registro.getLeilao().getId()).orElseThrow();
+        if (leilao.getStatus() != com.github.ClaudirFantuci.backend.enums.StatusLeilao.ABERTO
+                || !java.time.LocalDateTime.now().isBefore(leilao.getDataHoraFim())) {
+            throw new BusinessException("O leilão já foi encerrado");
+        }
     }
 
     private void verificarDono(Lance registro) {
@@ -68,9 +77,9 @@ public class LanceService {
         if (leilao.getPublicador().getId().equals(autenticacao.getUsuarioAutenticado().getId())) {
             throw new BusinessException("O publicador não pode dar lance no próprio carro");
         }
-        Float maior = repository.maiorValor(leilao.getId(), idAtual);
-        double minimo = maior == null ? leilao.getLanceMinimo() : Math.round((maior.doubleValue() + leilao.getValorIncremento()) * 100) / 100d;
-        if (Math.round(dados.getValorLance().doubleValue() * 100) / 100d < minimo) {
+        var maior = repository.maiorValor(leilao.getId(), idAtual);
+        var minimo = maior == null ? leilao.getLanceMinimo() : maior.add(leilao.getValorIncremento());
+        if (dados.getValorLance().compareTo(minimo) < 0) {
             throw new BusinessException("O lance mínimo é " + minimo);
         }
         dados.setLeilao(leilao);

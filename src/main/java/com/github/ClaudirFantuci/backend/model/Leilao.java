@@ -44,11 +44,15 @@ public class Leilao {
 
     @NotNull(message = "{validation.valorIncremento.notnull}")
     @jakarta.validation.constraints.Positive
-    private Float valorIncremento;
+    @jakarta.validation.constraints.Digits(integer = 12, fraction = 2)
+    @Column(precision = 14, scale = 2)
+    private java.math.BigDecimal valorIncremento;
 
     @NotNull(message = "{validation.lanceMinimo.notnull}")
     @jakarta.validation.constraints.Positive
-    private Float lanceMinimo;
+    @jakarta.validation.constraints.Digits(integer = 12, fraction = 2)
+    @Column(precision = 14, scale = 2)
+    private java.math.BigDecimal lanceMinimo;
 
     @ManyToOne
     @JoinColumn(name = "id_categoria")

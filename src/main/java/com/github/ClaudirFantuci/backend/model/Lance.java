@@ -16,7 +16,9 @@ public class Lance {
 
     @NotNull(message = "{validation.valorLance.notnull}")
     @jakarta.validation.constraints.Positive
-    private Float valorLance;
+    @jakarta.validation.constraints.Digits(integer = 12, fraction = 2)
+    @Column(precision = 14, scale = 2)
+    private java.math.BigDecimal valorLance;
 
     private LocalDateTime dataHora;
 

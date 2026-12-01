@@ -15,6 +15,7 @@ import com.github.ClaudirFantuci.backend.security.AuthPessoaProvider;
 @RequiredArgsConstructor
 public class CategoriaService {
     private final CategoriaRepository repository;
+    private final com.github.ClaudirFantuci.backend.repository.LeilaoRepository leiloes;
     private final AuthPessoaProvider autenticacao;
 
     public List<Categoria> buscarTodos() {
@@ -42,6 +43,7 @@ public class CategoriaService {
     public void remover(Long id) {
         var registro = buscarPorId(id);
         verificarDono(registro);
+        if (leiloes.existsByCategoriaId(id)) throw new BusinessException("A categoria possui carros vinculados");
         repository.delete(registro);
     }
 

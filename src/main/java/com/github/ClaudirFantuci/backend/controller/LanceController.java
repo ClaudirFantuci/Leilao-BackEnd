@@ -15,8 +15,8 @@ public class LanceController {
     private final LanceService service;
 
     @GetMapping
-    public ResponseEntity<List<Lance>> buscarTodos() {
-        return ResponseEntity.ok(service.buscarTodos());
+    public ResponseEntity<List<Lance>> buscarTodos(@RequestParam(required = false) Long leilao) {
+        return ResponseEntity.ok(service.buscarTodos(leilao));
     }
 
     @GetMapping("/{id}")

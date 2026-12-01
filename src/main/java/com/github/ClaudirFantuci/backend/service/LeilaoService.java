@@ -11,10 +11,19 @@ import com.github.ClaudirFantuci.backend.exception.BusinessException;
 import com.github.ClaudirFantuci.backend.security.AuthPessoaProvider;
 
 @Service
-@Transactional
+@Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
 @RequiredArgsConstructor
 public class LeilaoService {
     private final LeilaoRepository repository;
+    private final com.github.ClaudirFantuci.backend.repository.LanceRepository lances;
+    private final com.github.ClaudirFantuci.backend.repository.CategoriaRepository categorias;
+
+    private Leilao buscarEditavel(Long id) {
+        var registro = repository.bloquear(id).orElseThrow(() -> new NotFoundException("Leilão não encontrado"));
+        verificarDono(registro);
+        if (lances.existsByLeilaoId(id)) throw new BusinessException("Este carro já recebeu lances");
+        return registro;
+    }
     private final AuthPessoaProvider autenticacao;
 
     public List<Leilao> buscarTodos() {
@@ -33,8 +42,7 @@ public class LeilaoService {
     }
 
     public Leilao alterar(Long id, Leilao dados) {
-        var registro = buscarPorId(id);
-        verificarDono(registro);
+        var registro = buscarEditavel(id);
         validarPeriodo(dados);
         registro.setTitulo(dados.getTitulo());
         registro.setDescricao(dados.getDescricao());
@@ -50,8 +58,7 @@ public class LeilaoService {
     }
 
     public void remover(Long id) {
-        var registro = buscarPorId(id);
-        verificarDono(registro);
+        var registro = buscarEditavel(id);
         repository.delete(registro);
     }
 
@@ -63,6 +70,9 @@ public class LeilaoService {
     }
 
     private void validarPeriodo(Leilao dados) {
+        Long categoria = dados.getCategoria().getId();
+        if (categoria == null) throw new BusinessException("Selecione uma categoria");
+        dados.setCategoria(categorias.findById(categoria).orElseThrow(() -> new NotFoundException("Categoria não encontrada")));
         if (!dados.getDataHoraFim().isAfter(dados.getDataHoraInicio())) {
             throw new BusinessException("O encerramento deve ser posterior à abertura");
         }

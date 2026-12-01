@@ -86,6 +86,11 @@ public class Pessoa implements UserDetails {
     }
 
     @Override
+    public boolean isEnabled() {
+        return Boolean.TRUE.equals(ativo);
+    }
+
+    @Override
     public String getPassword() {
         return senha;
     }

@@ -43,7 +43,17 @@ public class JwtFiltroAutenticacao extends OncePerRequestFilter {
         }
 
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            var userDetails = pessoaService.loadUserByUsername(username);
+            org.springframework.security.core.userdetails.UserDetails userDetails;
+            try {
+                userDetails = pessoaService.loadUserByUsername(username);
+            } catch (org.springframework.security.core.userdetails.UsernameNotFoundException ex) {
+                response.sendError(401);
+                return;
+            }
+            if (!userDetails.isEnabled()) {
+                response.sendError(401);
+                return;
+            }
             if (jwtService.validateToken(token, userDetails.getUsername())) {
                 var authentication = new UsernamePasswordAuthenticationToken(
                         userDetails, null, userDetails.getAuthorities());

@@ -17,7 +17,9 @@ public class Pagamento {
 
     @NotNull(message = "{validation.valor.notnull}")
     @jakarta.validation.constraints.Positive
-    private Float valor;
+    @jakarta.validation.constraints.Digits(integer = 12, fraction = 2)
+    @Column(precision = 14, scale = 2)
+    private java.math.BigDecimal valor;
 
     private LocalDateTime dataHora;
 
