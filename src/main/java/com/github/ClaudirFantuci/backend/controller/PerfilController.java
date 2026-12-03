@@ -44,6 +44,12 @@ public class PerfilController {
         return ResponseEntity.ok(perfilService.alterar(perfil));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Perfil> alterarPorId(@PathVariable Long id, @Valid @RequestBody Perfil dados) {
+        dados.setId(id);
+        return ResponseEntity.ok(perfilService.alterar(dados));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<String> excluir(@PathVariable("id") long id) {
         perfilService.remover(id);

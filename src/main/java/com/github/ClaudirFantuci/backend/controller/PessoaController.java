@@ -45,6 +45,12 @@ public class PessoaController {
         return ResponseEntity.ok(pessoaService.alterar(pessoa));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Pessoa> alterarPorId(@PathVariable Long id, @Valid @RequestBody Pessoa dados) {
+        dados.setId(id);
+        return ResponseEntity.ok(pessoaService.alterar(dados));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<String> excluir(@PathVariable("id") long id) {
         pessoaService.remover(id);
