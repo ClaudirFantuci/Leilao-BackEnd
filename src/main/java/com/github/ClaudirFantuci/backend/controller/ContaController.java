@@ -13,6 +13,7 @@ import com.github.ClaudirFantuci.backend.service.ContaService;
 @RequiredArgsConstructor
 public class ContaController {
     private final ContaService contas;
+    private final com.github.ClaudirFantuci.backend.security.AuthPessoaProvider autenticacao;
     private static final String SENHA = "^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^\\p{L}\\p{N}\\s]).{6,72}$";
 
     public record Cadastro(@NotBlank String nome, @NotBlank @Email String email,
@@ -47,7 +48,7 @@ public class ContaController {
     }
 
     @GetMapping("/sessao")
-    public ResponseEntity<Void> sessao() {
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Long> sessao() {
+        return ResponseEntity.ok(autenticacao.getUsuarioAutenticado().getId());
     }
 }

@@ -67,6 +67,7 @@ public class LanceService {
     }
 
     private void validarLance(Lance dados, Long idAtual) {
+        if (dados.getLeilao().getId() == null) throw new BusinessException("Selecione um leilão");
         var leilao = leiloes.bloquear(dados.getLeilao().getId())
                 .orElseThrow(() -> new NotFoundException("Leilão não encontrado"));
         var agora = java.time.LocalDateTime.now();
