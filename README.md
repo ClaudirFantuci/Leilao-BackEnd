@@ -1,31 +1,20 @@
-# PW Spring IFPR - Backend de Leilão- Em desenvolvimento
+# Leilão de carros · API
 
-## Visão Geral
+API em Java 17, Spring Boot 3.5 e MySQL. O frontend usa esta API para cadastrar contas, anunciar veículos e registrar lances.
 
-O **PW Spring IFPR** é o backend de uma aplicação web de leilão desenvolvida como projeto da disciplina de Programação Web no IFPR Campus Paranavaí. O objetivo do projeto é criar uma API robusta para suportar uma página web de leilão, 
-. Este repositório contém o código do backend, que será desenvolvido ao longo do ano letivo.
+## Executar no Windows
 
-O projeto utiliza **Spring Boot** para criar uma API RESTful, integrando tecnologias modernas de desenvolvimento web para garantir escalabilidade e facilidade de manutenção.
+1. Crie o banco `leilao`. O projeto procura o MySQL em `localhost:3304`. Ajuste `spring.datasource.url` e `spring.datasource.username` conforme o ambiente.
+2. Copie `src/main/resources/application-secrets(exemplo).properties` para `application-secrets.properties` na mesma pasta. Preencha a senha do MySQL, o segredo JWT (ao menos 32 bytes) e a validade do token em milissegundos.
+3. Configure um servidor SMTP para cadastro e recuperação de senha. Use `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_AUTH`, `SMTP_STARTTLS` e a propriedade `spring.mail.password`. Para desenvolvimento com capturador local de e-mail, informe o host e a porta dele.
+4. Execute `.\mvnw.cmd spring-boot:run`. A API atende em `http://localhost:8080`.
 
-## Objetivo
+## Fluxo
 
-O projeto tem como objetivo:
-- Desenvolver um backend para uma aplicação web de leilão.
-- Proporcionar uma experiência prática na construção de APIs RESTful utilizando Spring Boot.
-- Integrar o backend com uma interface web (a ser desenvolvida) para criar um sistema completo de leilão.
+- Cadastro, login e recuperação ficam em `/autenticacao`. O login devolve um JWT. As requisições autenticadas usam `Authorization: Bearer <token>`.
+- O vendedor cria uma categoria e anuncia o carro com período, lance inicial e incremento mínimo.
+- Outra conta pode ofertar enquanto o leilão está aberto. A API valida o valor e impede alterações no anúncio depois do primeiro lance.
+- Os recursos REST são `/categoria`, `/leilao`, `/lance`, `/imagem`, `/feedback`, `/pagamento`, `/pessoa`, `/perfil` e `/pessoa-perfil`. Pessoas, perfis, vínculos de perfil e pagamentos exigem o perfil ADMIN.
+- Use `GET /lance?leilao={id}` para consultar o histórico de ofertas do veículo.
 
-## Funcionalidades
-
-O backend está em fase inicial de desenvolvimento e será expandido ao longo do curso. As funcionalidades planejadas incluem:
-- Cadastro e autenticação de usuários.
-- Gerenciamento de itens disponíveis para leilão (ex.: nome, descrição, lance inicial).
-- Criação e gerenciamento de leilões, incluindo datas de início e fim.
-- Registro de lances realizados por usuários em leilões ativos.
-
-## Tecnologias Utilizadas
-
-- **Spring Boot**: Framework para desenvolvimento da API RESTful.
-- **Java**: Linguagem de programação principal.
-- **Maven**: Gerenciador de dependências.
-- **Spring Web**: Módulo para criação de endpoints REST.
-- **Banco de dados**: MySQL.
+Execute `.\mvnw.cmd "-Dtest=LanceServiceTests" test` para verificar as regras de lance.
