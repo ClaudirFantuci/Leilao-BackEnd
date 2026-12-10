@@ -54,11 +54,16 @@ public class JwtFiltroAutenticacao extends OncePerRequestFilter {
                 response.sendError(401);
                 return;
             }
-            if (jwtService.validateToken(token, userDetails.getUsername())) {
+            try {
+            if (jwtService.validateToken(token, (com.github.ClaudirFantuci.backend.model.Pessoa) userDetails)) {
                 var authentication = new UsernamePasswordAuthenticationToken(
                         userDetails, null, userDetails.getAuthorities());
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+            }
+            } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex) {
+                response.sendError(401);
+                return;
             }
         }
         chain.doFilter(request, response);

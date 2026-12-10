@@ -19,7 +19,7 @@ public class AutenticacaoController {
     private AutenticacaoService autenticacaoService;
 
     @PostMapping("/login")
-    public ResponseEntity<PessoaAutenticacaoDTO> login(@RequestBody PessoaRequestDTO pessoa) {
+    public ResponseEntity<PessoaAutenticacaoDTO> login(@jakarta.validation.Valid @RequestBody PessoaRequestDTO pessoa) {
         return ResponseEntity.ok(autenticacaoService.autenticar(pessoa));
     }
 }

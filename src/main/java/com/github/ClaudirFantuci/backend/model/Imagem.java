@@ -16,6 +16,7 @@ public class Imagem {
     private Long id;
 
     @NotBlank(message = "{validation.nomeImagem.notblank}")
+    @jakarta.validation.constraints.Size(max = 255)
     private String nomeImagem;
 
     private LocalDateTime dataHoraCadastro;

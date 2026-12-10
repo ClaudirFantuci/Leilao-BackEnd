@@ -26,7 +26,7 @@ public class ContaService {
     @Value("${spring.mail.username:}") private String remetente;
 
     public void cadastrar(String nome, String email, String senha) {
-        if (pessoas.findByEmail(email).isPresent()) throw new BusinessException("E-mail já cadastrado");
+        if (pessoas.findByEmail(email).isPresent()) throw new BusinessException("E-mail jÃ¡ cadastrado");
         Pessoa pessoa = new Pessoa();
         pessoa.setNome(nome.trim());
         pessoa.setEmail(email);
@@ -41,7 +41,7 @@ public class ContaService {
             String codigo = UUID.randomUUID().toString();
             pessoa.setCodigoValidacao(encoder.encode(codigo));
             pessoa.setValidadeCodigoValidacao(new Date(System.currentTimeMillis() + 900_000));
-            enviar(email, "Recuperação de senha", "conta.email.recuperacao", codigo);
+            enviar(email, "RecuperaÃ§Ã£o de senha", "conta.email.recuperacao", codigo);
         });
     }
 
@@ -52,8 +52,13 @@ public class ContaService {
         trocarSenha(pessoa, senha);
     }
 
+    public void sair(String email) {
+        Pessoa pessoa = pessoas.bloquearPorEmail(email).orElseThrow();
+        pessoa.setVersaoSessao(pessoa.getVersaoSessao() == null ? 1L : pessoa.getVersaoSessao() + 1);
+    }
+
     private BusinessException codigoInvalido() {
-        return new BusinessException("Código inválido ou expirado");
+        return new BusinessException("CÃ³digo invÃ¡lido ou expirado");
     }
 
     public void alterar(String email, String atual, String senha) {
@@ -63,9 +68,17 @@ public class ContaService {
     }
 
     private void trocarSenha(Pessoa pessoa, String senha) {
+        validarTamanhoSenha(senha);
         pessoa.setSenha(encoder.encode(senha));
+        pessoa.setVersaoSessao(pessoa.getVersaoSessao() == null ? 1L : pessoa.getVersaoSessao() + 1);
         pessoa.setCodigoValidacao(null);
         pessoa.setValidadeCodigoValidacao(null);
+    }
+
+    private void validarTamanhoSenha(String senha) {
+        if (senha.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new BusinessException("A senha excede o limite de 72 bytes");
+        }
     }
 
     private void enviar(String email, String assunto, String template, String codigo) {

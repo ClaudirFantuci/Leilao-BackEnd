@@ -28,18 +28,22 @@ public class JwtService {
         key = Keys.hmacShaKeyFor(secretKey.getBytes());
     }
 
-    public String generateToken(String username) {
+    public String generateToken(String username, Long versao) {
         return Jwts.builder()
                 .setSubject(username)
+                .claim("versao", versao == null ? 0L : versao)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(key, SignatureAlgorithm.HS256)
                 .compact();
     }
 
-    public Boolean validateToken(String token, String username) {
-        String extractedUsername = extractUsername(token);
-        return (username.equals(extractedUsername) && !isTokenExpired(token));
+    public Boolean validateToken(String token, com.github.ClaudirFantuci.backend.model.Pessoa pessoa) {
+        Claims claims = extractAllClaims(token);
+        Number versao = claims.get("versao", Number.class);
+        long atual = pessoa.getVersaoSessao() == null ? 0L : pessoa.getVersaoSessao();
+        return pessoa.getEmail().equals(claims.getSubject()) && versao != null
+                && versao.longValue() == atual && claims.getExpiration().after(new Date());
     }
 
     public String extractUsername(String token) {

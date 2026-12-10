@@ -28,5 +28,6 @@ public class PessoaPerfil {
     @ManyToOne
     @JoinColumn(name = "id_pessoa")
     @jakarta.validation.constraints.NotNull
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"email", "username", "senha", "password", "fotoPerfil", "ativo", "enabled", "accountNonExpired", "accountNonLocked", "credentialsNonExpired"})
     private Pessoa pessoa;
 }

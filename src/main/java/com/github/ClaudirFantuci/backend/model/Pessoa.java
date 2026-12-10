@@ -40,6 +40,9 @@ public class Pessoa implements UserDetails {
     @JsonIgnore
     private String senha;
 
+    @JsonIgnore
+    private Long versaoSessao = 0L;
+
     private String codigoValidacao;
 
     @Temporal(TemporalType.TIMESTAMP)

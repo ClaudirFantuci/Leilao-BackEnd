@@ -44,8 +44,29 @@ public class GlobalExceptionHandler {
                 request.getDescription(false), null));
     }
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> acessoNegado(Exception ex, WebRequest request) {
+        return ResponseEntity.status(403).body(new ErrorResponse(403, "Acesso negado",
+                "Você não tem permissão para esta operação", request.getDescription(false), null));
+    }
+
+    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<ErrorResponse> entradaInvalida(Exception ex, WebRequest request) {
+        return ResponseEntity.badRequest().body(new ErrorResponse(400, "Dados inválidos",
+                "Confira o formato dos dados enviados", request.getDescription(false), null));
+    }
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> conflito(Exception ex, WebRequest request) {
+        return ResponseEntity.status(409).body(new ErrorResponse(409, "Conflito",
+                "O registro está duplicado ou possui vínculos", request.getDescription(false), null));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> global(Exception ex, WebRequest request) {
+        org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class)
+                .error("Falha interna na API: {}", ex.getClass().getSimpleName());
         ErrorResponse errorResponse = new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), "erro interno",
                 "Não foi possível concluir a solicitação",
                 request.getDescription(false), null);

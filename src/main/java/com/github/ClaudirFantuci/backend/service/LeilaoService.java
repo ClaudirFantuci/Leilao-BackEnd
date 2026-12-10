@@ -35,7 +35,18 @@ public class LeilaoService {
     }
 
     public Leilao inserir(Leilao dados) {
-        dados.setId(null);
+        Leilao entrada = dados;
+        dados = new Leilao();
+        dados.setTitulo(entrada.getTitulo());
+        dados.setDescricao(entrada.getDescricao());
+        dados.setDescricaoDetalhada(entrada.getDescricaoDetalhada());
+        dados.setObservacao(entrada.getObservacao());
+        dados.setDataHoraInicio(entrada.getDataHoraInicio());
+        dados.setDataHoraFim(entrada.getDataHoraFim());
+        dados.setCategoria(entrada.getCategoria());
+        dados.setStatus(entrada.getStatus());
+        dados.setValorIncremento(entrada.getValorIncremento());
+        dados.setLanceMinimo(entrada.getLanceMinimo());
         dados.setPublicador(autenticacao.getUsuarioAutenticado());
         validarPeriodo(dados);
         return repository.save(dados);

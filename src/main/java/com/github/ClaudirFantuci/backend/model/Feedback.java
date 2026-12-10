@@ -18,6 +18,7 @@ public class Feedback {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @jakarta.validation.constraints.Size(max = 255)
     private String comentario;
 
     @jakarta.validation.constraints.NotNull
@@ -30,9 +31,11 @@ public class Feedback {
     @ManyToOne
     @JoinColumn(name = "id_pessoa_destinatario")
     @NotNull(message = "{validation.destinatario.notnull}")
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"email", "username", "senha", "password", "fotoPerfil", "ativo", "enabled", "accountNonExpired", "accountNonLocked", "credentialsNonExpired"})
     private Pessoa destinatario;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "id_pessoa_autor")
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"email", "username", "senha", "password", "fotoPerfil", "ativo", "enabled", "accountNonExpired", "accountNonLocked", "credentialsNonExpired"})
     private Pessoa autor;
 }

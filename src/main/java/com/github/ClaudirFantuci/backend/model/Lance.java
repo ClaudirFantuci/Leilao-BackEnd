@@ -24,6 +24,7 @@ public class Lance {
 
     @ManyToOne
     @JoinColumn(name = "id_pessoa")
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"email", "username", "senha", "password", "fotoPerfil", "ativo", "enabled", "accountNonExpired", "accountNonLocked", "credentialsNonExpired"})
     private Pessoa pessoa;
 
     @ManyToOne

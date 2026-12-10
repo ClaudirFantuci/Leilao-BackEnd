@@ -23,11 +23,14 @@ public class Leilao {
     private Long id;
 
     @NotBlank(message = "{validation.titulo.notblank}")
+    @jakarta.validation.constraints.Size(max = 255)
     private String titulo;
 
     @NotBlank(message = "{validation.descricao.notblank}")
+    @jakarta.validation.constraints.Size(max = 255)
     private String descricao;
 
+    @jakarta.validation.constraints.Size(max = 255)
     private String descricaoDetalhada;
 
     @NotNull
@@ -40,6 +43,7 @@ public class Leilao {
     @NotNull(message = "{validation.status.notnull}")
     private StatusLeilao status;
 
+    @jakarta.validation.constraints.Size(max = 255)
     private String observacao;
 
     @NotNull(message = "{validation.valorIncremento.notnull}")
@@ -71,5 +75,6 @@ public class Leilao {
     @ManyToOne
     @JoinColumn(name = "id_pessoa")
     @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties({"email", "username", "senha", "password", "fotoPerfil", "ativo", "enabled", "accountNonExpired", "accountNonLocked", "credentialsNonExpired"})
     private Pessoa publicador;
 }

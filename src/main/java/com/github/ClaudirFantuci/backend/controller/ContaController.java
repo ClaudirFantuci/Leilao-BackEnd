@@ -14,14 +14,14 @@ import com.github.ClaudirFantuci.backend.service.ContaService;
 public class ContaController {
     private final ContaService contas;
     private final com.github.ClaudirFantuci.backend.security.AuthPessoaProvider autenticacao;
-    private static final String SENHA = "^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^\\p{L}\\p{N}\\s]).{6,72}$";
+    private static final String SENHA = "^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^\\p{L}\\p{N}\\s]).{8,72}$";
 
-    public record Cadastro(@NotBlank String nome, @NotBlank @Email String email,
+    public record Cadastro(@NotBlank @Size(max = 120) String nome, @NotBlank @Email @Size(max = 254) String email,
             @NotBlank @Pattern(regexp = SENHA) String senha) {}
-    public record Recuperacao(@NotBlank @Email String email) {}
-    public record Redefinicao(@NotBlank @Email String email, @NotBlank String codigo,
+    public record Recuperacao(@NotBlank @Email @Size(max = 254) String email) {}
+    public record Redefinicao(@NotBlank @Email @Size(max = 254) String email, @NotBlank @Size(max = 64) String codigo,
             @NotBlank @Pattern(regexp = SENHA) String senha) {}
-    public record Alteracao(@NotBlank String atual, @NotBlank @Pattern(regexp = SENHA) String senha) {}
+    public record Alteracao(@NotBlank @Size(max = 72) String atual, @NotBlank @Pattern(regexp = SENHA) String senha) {}
 
     @PostMapping("/cadastro")
     public ResponseEntity<Void> cadastrar(@Valid @RequestBody Cadastro dados) {
@@ -44,6 +44,12 @@ public class ContaController {
     @PostMapping("/senha")
     public ResponseEntity<Void> alterar(Principal usuario, @Valid @RequestBody Alteracao dados) {
         contas.alterar(usuario.getName(), dados.atual(), dados.senha());
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/sair")
+    public ResponseEntity<Void> sair(Principal usuario) {
+        contas.sair(usuario.getName());
         return ResponseEntity.noContent().build();
     }
 

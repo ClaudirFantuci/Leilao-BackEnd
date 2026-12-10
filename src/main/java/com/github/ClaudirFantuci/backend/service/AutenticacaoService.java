@@ -33,7 +33,7 @@ public class AutenticacaoService {
         PessoaAutenticacaoDTO autenticacaoDTO = new PessoaAutenticacaoDTO();
         autenticacaoDTO.setEmail(pessoaBanco.getEmail());
         autenticacaoDTO.setNome(pessoaBanco.getNome());
-        autenticacaoDTO.setToken(jwtService.generateToken(authentication.getName()));
+        autenticacaoDTO.setToken(jwtService.generateToken(authentication.getName(), pessoaBanco.getVersaoSessao()));
 
 
         
