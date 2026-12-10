@@ -30,7 +30,7 @@ public class AdministracaoPessoaService {
   if(id==null){String senha=dados.senha();if(senha==null||!senha.matches("(?s)(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,72}")||senha.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)throw new BusinessException("Senha precisa de 8 a 72 bytes, maiúscula, minúscula, número e símbolo");p.setSenha(encoder.encode(senha));p.setAtivo(true);}
   if(id!=null&&!email.equals(p.getEmail()))p.setVersaoSessao(p.getVersaoSessao()==null?1:p.getVersaoSessao()+1);
   p.setNome(dados.nome().trim());p.setEmail(email);
-  if(admin()&&dados.ativo()!=null){if(id!=null&&id.equals(auth.getUsuarioAutenticado().getId())&&!dados.ativo())throw new BusinessException("Não desative sua própria conta");p.setAtivo(dados.ativo());}
+  if(admin()&&dados.ativo()!=null){if(id!=null&&id.equals(auth.getUsuarioAutenticado().getId())&&!dados.ativo())throw new BusinessException("Não desative sua própria conta");if(!java.util.Objects.equals(p.getAtivo(),dados.ativo()))p.setVersaoSessao(p.getVersaoSessao()==null?1:p.getVersaoSessao()+1);p.setAtivo(dados.ativo());}
   return PessoaResposta.of(pessoas.saveAndFlush(p));
  }
  public void excluir(Long id) {

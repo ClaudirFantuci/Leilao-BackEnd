@@ -98,6 +98,10 @@ class AtividadesTests {
         mvc.perform(put("/feedbacks/"+feedbackId).header("Authorization",comprador).contentType("application/json").content(avaliacao)).andExpect(status().isForbidden());
         mvc.perform(put("/feedbacks/"+feedbackId).header("Authorization",marina).contentType("application/json").content(avaliacao)).andExpect(status().isOk());
         mvc.perform(delete("/feedbacks/"+feedbackId).header("Authorization",marina)).andExpect(status().isNoContent());
+        long marinaId=ler("/conta",marina).get("id").asLong();
+        for(boolean ativo:new boolean[]{false,true})mvc.perform(put("/pessoas/"+marinaId).header("Authorization",admin).contentType("application/json").content(json.writeValueAsString(Map.of("nome","Marina","email","marina@leilao.local","ativo",ativo)))).andExpect(status().isOk());
+        mvc.perform(get("/conta").header("Authorization",marina)).andExpect(status().isUnauthorized());
+        assertThat(login("marina@leilao.local")).startsWith("Bearer ");
         long quantidade=leiloes.count();demo.run();assertThat(leiloes.count()).isEqualTo(quantidade);
         long compradorId=ler("/conta",comprador).get("id").asLong();
         var perfil=ler("/perfis",admin).get("content");long adminPerfil=0;
