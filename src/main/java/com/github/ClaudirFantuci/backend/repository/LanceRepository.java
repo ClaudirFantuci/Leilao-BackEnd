@@ -6,6 +6,7 @@ import com.github.ClaudirFantuci.backend.model.Lance;
 
 public interface LanceRepository extends JpaRepository<Lance, Long> {
     java.util.List<Lance> findByLeilaoIdOrderByValorLanceDesc(Long leilao);
+    java.util.List<Lance> findTop10ByLeilaoIdOrderByDataHoraDesc(Long leilao);
     boolean existsByLeilaoId(Long leilao);
 
     @org.springframework.data.jpa.repository.Query("select max(l.valorLance) from Lance l where l.leilao.id = :leilao and (:ignorar is null or l.id <> :ignorar)")

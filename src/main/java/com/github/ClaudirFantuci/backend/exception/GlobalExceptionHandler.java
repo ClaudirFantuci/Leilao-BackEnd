@@ -35,6 +35,7 @@ public class GlobalExceptionHandler {
         ErrorResponse errorResponse = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Erro de validação",
                 "Confira os campos informados",
                 request.getDescription(false), detalhes);
+        errorResponse.setCampos(ex.getBindingResult().getFieldErrors().stream().map(e -> new ErrorResponse.Campo(e.getField(),e.getDefaultMessage(),e.getCode())).toList());
         return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
     }
 
@@ -51,7 +52,10 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
-            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class})
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class,
+            org.springframework.web.multipart.MaxUploadSizeExceededException.class})
     public ResponseEntity<ErrorResponse> entradaInvalida(Exception ex, WebRequest request) {
         return ResponseEntity.badRequest().body(new ErrorResponse(400, "Dados inválidos",
                 "Confira o formato dos dados enviados", request.getDescription(false), null));

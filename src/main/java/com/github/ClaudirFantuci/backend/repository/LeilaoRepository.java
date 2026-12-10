@@ -6,7 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.github.ClaudirFantuci.backend.model.Leilao;
 import com.github.ClaudirFantuci.backend.enums.StatusLeilao;
 
-public interface LeilaoRepository extends JpaRepository<Leilao, Long> {
+public interface LeilaoRepository extends JpaRepository<Leilao, Long>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Leilao> {
     boolean existsByCategoriaId(Long id);
 
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)

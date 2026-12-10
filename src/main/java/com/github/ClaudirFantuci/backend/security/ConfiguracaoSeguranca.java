@@ -47,9 +47,12 @@ public class ConfiguracaoSeguranca {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/autenticacao/login", "/autenticacao/cadastro",
                                 "/autenticacao/recuperar", "/autenticacao/redefinir").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET,"/leiloes", "/leiloes/*", "/categorias", "/arquivos/*", "/vendedores/*/feedbacks").permitAll()
                         .requestMatchers("/pessoa/**", "/perfil/**", "/pessoa-perfil/**", "/pagamento/**").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
-                .exceptionHandling(errors -> errors.authenticationEntryPoint((req, res, ex) -> res.sendError(401)))
+                .exceptionHandling(errors -> errors
+                    .authenticationEntryPoint((req,res,ex) -> erro(req,res,401,"Autenticação necessária"))
+                    .accessDeniedHandler((req,res,ex) -> erro(req,res,403,"Acesso negado")))
                 .headers(headers -> headers
                     .contentSecurityPolicy(policy -> policy.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
                     .referrerPolicy(policy -> policy.policy(org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.NO_REFERRER)))
@@ -60,10 +63,14 @@ public class ConfiguracaoSeguranca {
         return http.build();
     }
 
+    private void erro(jakarta.servlet.http.HttpServletRequest req,jakarta.servlet.http.HttpServletResponse res,int status,String mensagem) throws java.io.IOException {
+        res.setStatus(status);res.setContentType("application/json");res.setCharacterEncoding("UTF-8");
+        new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().writeValue(res.getWriter(),new com.github.ClaudirFantuci.backend.dto.ErrorResponse(status,mensagem,mensagem,req.getRequestURI(),null));
+    }
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
+        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000"));
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         configuration.setAllowCredentials(true);
