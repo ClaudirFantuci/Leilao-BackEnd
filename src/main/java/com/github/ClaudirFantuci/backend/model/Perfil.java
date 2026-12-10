@@ -15,5 +15,6 @@ public class Perfil {
 
     @Enumerated(EnumType.STRING)
     @NotNull(message = "{validation.tipo.notnull}")
+    @Column(unique = true)
     private TipoPerfil tipo;
 }

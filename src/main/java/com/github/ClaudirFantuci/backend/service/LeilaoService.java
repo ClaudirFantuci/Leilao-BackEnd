@@ -34,6 +34,7 @@ public class LeilaoService {
         return repository.findById(id).orElseThrow(() -> new NotFoundException("Registro não encontrado"));
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
     public Leilao inserir(Leilao dados) {
         Leilao entrada = dados;
         dados = new Leilao();
@@ -52,6 +53,7 @@ public class LeilaoService {
         return repository.save(dados);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
     public Leilao alterar(Long id, Leilao dados) {
         var registro = buscarEditavel(id);
         validarPeriodo(dados);
@@ -68,6 +70,7 @@ public class LeilaoService {
         return repository.save(registro);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
     public void remover(Long id) {
         var registro = buscarEditavel(id);
         repository.delete(registro);
@@ -75,6 +78,7 @@ public class LeilaoService {
 
     private void verificarDono(Leilao registro) {
         var dono = registro.getPublicador();
+        if (autenticacao.getUsuarioAutenticado().getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ADMIN"))) return;
         if (dono == null || !dono.getId().equals(autenticacao.getUsuarioAutenticado().getId())) {
             throw new BusinessException("Apenas o responsável pode modificar este registro");
         }

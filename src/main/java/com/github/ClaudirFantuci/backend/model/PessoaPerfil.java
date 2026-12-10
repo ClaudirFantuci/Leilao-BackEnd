@@ -13,7 +13,7 @@ import lombok.Data;
 
 @Entity
 @Data
-@Table(name = "pessoa_perfil")
+@Table(name = "pessoa_perfil", uniqueConstraints = @jakarta.persistence.UniqueConstraint(columnNames={"id_pessoa","id_perfil"}))
 public class PessoaPerfil {
 
     @Id

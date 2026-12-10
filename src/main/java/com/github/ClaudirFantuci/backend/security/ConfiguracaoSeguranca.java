@@ -48,6 +48,7 @@ public class ConfiguracaoSeguranca {
                         .requestMatchers("/autenticacao/login", "/autenticacao/cadastro",
                                 "/autenticacao/recuperar", "/autenticacao/redefinir").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET,"/leiloes", "/leiloes/*", "/categorias", "/arquivos/*", "/vendedores/*/feedbacks").permitAll()
+                        .requestMatchers("/pessoa/**", "/perfil/**", "/pessoa-perfil/**", "/imagem/**", "/feedback/**").denyAll()
                         .requestMatchers("/pessoa/**", "/perfil/**", "/pessoa-perfil/**", "/pagamento/**").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors

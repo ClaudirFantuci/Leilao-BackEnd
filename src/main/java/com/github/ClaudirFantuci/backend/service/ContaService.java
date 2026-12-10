@@ -21,6 +21,7 @@ import com.github.ClaudirFantuci.backend.repository.PessoaRepository;
 public class ContaService {
     private final PessoaRepository pessoas;
     private final PasswordEncoder encoder;
+    private final com.github.ClaudirFantuci.backend.repository.PerfilRepository perfis;
     private final JavaMailSender mail;
     private final MessageSource mensagens;
     @Value("${spring.mail.username:}") private String remetente;
@@ -32,6 +33,10 @@ public class ContaService {
         pessoa.setEmail(email);
         pessoa.setAtivo(true);
         pessoa.setSenha(encoder.encode(senha));
+        var perfil=perfis.findByTipo(com.github.ClaudirFantuci.backend.enums.TipoPerfil.COMPRADOR).orElseThrow(()->new BusinessException("Perfil COMPRADOR não configurado"));
+        var vinculo=new com.github.ClaudirFantuci.backend.model.PessoaPerfil();vinculo.setPessoa(pessoa);vinculo.setPerfil(perfil);
+        pessoa.setPessoaPerfil(new java.util.ArrayList<>(java.util.List.of(vinculo)));
+        validarTamanhoSenha(senha);
         pessoas.saveAndFlush(pessoa);
         enviar(email, "Cadastro confirmado", "conta.email.cadastro", null);
     }
