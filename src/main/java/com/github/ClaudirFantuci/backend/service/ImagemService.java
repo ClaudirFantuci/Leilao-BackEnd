@@ -27,6 +27,7 @@ public class ImagemService {
         return repository.findById(id).orElseThrow(() -> new NotFoundException("Registro não encontrado"));
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
     public Imagem inserir(Imagem dados) {
         dados.setId(null);
         dados.setDataHoraCadastro(java.time.LocalDateTime.now());
@@ -34,6 +35,7 @@ public class ImagemService {
         return repository.save(dados);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
     public Imagem alterar(Long id, Imagem dados) {
         var registro = buscarPorId(id);
         verificarDono(registro);
@@ -43,6 +45,7 @@ public class ImagemService {
         return repository.save(registro);
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
     public void remover(Long id) {
         var registro = buscarPorId(id);
         verificarDono(registro);
@@ -51,6 +54,7 @@ public class ImagemService {
 
     private void verificarDono(Imagem registro) {
         var dono = leiloes.findById(registro.getLeilao().getId()).orElseThrow().getPublicador();
+        if (autenticacao.getUsuarioAutenticado().getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ADMIN"))) return;
         if (dono == null || !dono.getId().equals(autenticacao.getUsuarioAutenticado().getId())) {
             throw new BusinessException("Apenas o responsável pode modificar este registro");
         }

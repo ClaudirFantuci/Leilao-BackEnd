@@ -12,11 +12,15 @@ import lombok.RequiredArgsConstructor;
 @Data
 @AllArgsConstructor
 @RequiredArgsConstructor
-@Table(name = "feedback")
+@Table(name = "feedback", uniqueConstraints=@UniqueConstraint(columnNames={"id_pessoa_autor","id_leilao"}))
 public class Feedback {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @ManyToOne
+    @JoinColumn(name="id_leilao")
+    private Leilao leilao;
 
     @jakarta.validation.constraints.Size(max = 255)
     private String comentario;
