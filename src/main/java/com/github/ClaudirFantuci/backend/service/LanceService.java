@@ -27,6 +27,7 @@ public class LanceService {
         return repository.findById(id).orElseThrow(() -> new NotFoundException("Registro não encontrado"));
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ADMIN','COMPRADOR')")
     public Lance inserir(Lance dados) {
         dados.setId(null);
         dados.setPessoa(autenticacao.getUsuarioAutenticado());

@@ -41,7 +41,7 @@ public class LimiteAutenticacaoFiltro extends OncePerRequestFilter {
             response.setHeader("Retry-After", "60");
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
-            response.getWriter().write("{\"mensagem\":\"Muitas tentativas. Aguarde um minuto e tente novamente.\"}");
+            new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().writeValue(response.getWriter(), new com.github.ClaudirFantuci.backend.dto.ErrorResponse(429, "Limite de tentativas", "Muitas tentativas. Aguarde um minuto e tente novamente.", caminho, null));
             return;
         }
         chain.doFilter(request, response);

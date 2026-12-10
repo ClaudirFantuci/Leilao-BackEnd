@@ -18,3 +18,32 @@ API em Java 17, Spring Boot 3.5 e MySQL. O frontend usa esta API para cadastrar 
 - Use `GET /lance?leilao={id}` para consultar o histórico de ofertas do veículo.
 
 Execute `.\mvnw.cmd "-Dtest=LanceServiceTests" test` para verificar as regras de lance.
+
+## Catálogo e painel
+
+- `GET /leiloes`: público, `termo`, `categoria`, `anteriores`, `inicio`, `fim`, `page`, `size`, `sort`. Datas ISO locais; página inicial 0; tamanho entre 1 e 100. Exemplo: `/leiloes?termo=Corolla&size=12&sort=dataHoraFim,asc`.
+- `GET /leiloes/{id}`: dados públicos, imagens, preço atual e últimos 10 lances. Rascunhos e cancelados não são públicos.
+- `GET /categorias`: categorias públicas paginadas.
+- `/painel/leiloes`: CRUD de ADMIN e VENDEDOR; vendedores alteram somente os próprios. Anúncios com lances mantêm o bloqueio de edição/exclusão.
+- `/painel/categorias`: CRUD ADMIN. Categorias com leilões não podem ser excluídas.
+- `/pessoas`, `/perfis`: administração paginada. `POST/DELETE /pessoas/{id}/perfis/{perfil}` atribui ou retira perfis. A conta autenticada também pode consultar/editar os próprios dados em `/conta`, sem alterar perfis.
+- `POST /leiloes/{id}/imagens`: multipart, campo `arquivo`, JPEG/PNG até 5 MB e 20 megapixels, limite de 12 fotos. O arquivo é decodificado e salvo como PNG com nome aleatório. Listagem/remoção exigem ADMIN ou vendedor responsável. Fotos privadas têm rota autenticada de leitura.
+- `/feedbacks`: criação por participante de leilão encerrado, uma avaliação por autor/leilão. Autor ou ADMIN pode editar/excluir. `GET /vendedores/{id}/feedbacks` expõe notas e comentários públicos paginados.
+
+Listas usam `{ content, number, size, totalElements, totalPages }`. Erros incluem `codigo`, `erro`, `mensagem`, `caminho`, `dataHora`, `detalhes` e `campos` (`campo`, `mensagem`, `codigo` da validação). Os antigos endpoints de pessoa/perfil/associação/imagem/feedback foram desativados; use as rotas acima.
+
+## Dados locais de demonstração
+
+Ative **somente no ambiente local** com `SPRING_PROFILES_ACTIVE=demo` ou `--spring.profiles.active=demo`. São criados 24 anúncios fictícios, 6 categorias, lances e avaliações. O processo é idempotente e não altera anúncios/contas existentes. Não inclui fotos de veículos reais: elas podem ser enviadas no painel.
+
+| Conta | E-mail | Senha local |
+| --- | --- | --- |
+| Administrador | admin@leilao.local | Carros#2026 |
+| Vendedor | vendedor@leilao.local | Carros#2026 |
+| Comprador | comprador@leilao.local | Carros#2026 |
+
+As contas só são criadas no perfil `demo`. Não ative esse perfil em produção. A inicialização normal cria apenas os três tipos de perfil, sem contas padrão.
+
+## Validação
+
+`AtividadesTests` exercita catálogo público, paginação, filtros, CRUD, validação, permissões, upload válido/falso, avaliações e invalidação de sessão. Usa H2 e e-mail simulado, sem tocar no banco real. Execute com `./mvnw test` ou Maven instalado. Nesta máquina a validação foi executada com dependências já disponíveis (Spring Boot 3.4.5/JJWT 0.11.5); o POM principal permanece em 3.5.0/0.11.2. A validação com as versões exatas e a auditoria de dependências exigem acesso aos repositórios externos.
