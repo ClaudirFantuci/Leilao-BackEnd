@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import com.github.ClaudirFantuci.backend.enums.StatusLeilao;
 import com.github.ClaudirFantuci.backend.exception.BusinessException;
 import com.github.ClaudirFantuci.backend.model.*;
@@ -17,7 +18,8 @@ class LanceServiceTests {
     private final LanceRepository lances = mock(LanceRepository.class);
     private final LeilaoRepository leiloes = mock(LeilaoRepository.class);
     private final AuthPessoaProvider autenticacao = mock(AuthPessoaProvider.class);
-    private final LanceService service = new LanceService(lances, autenticacao, leiloes);
+    private final ApplicationEventPublisher eventos = mock(ApplicationEventPublisher.class);
+    private final LanceService service = new LanceService(lances, autenticacao, leiloes, eventos);
     private final Leilao carro = new Leilao();
     private final Pessoa vendedor = new Pessoa();
     private final Lance proposta = new Lance();
