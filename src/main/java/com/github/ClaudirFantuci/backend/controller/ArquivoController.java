@@ -10,6 +10,14 @@ import com.github.ClaudirFantuci.backend.dto.*;
 @RestController @RequiredArgsConstructor
 public class ArquivoController {
  private final ArquivoService service;
+ public record ImagemUrl(@jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max=2048) String url) {}
+ @PostMapping("/leiloes/{id}/imagens/url")
+ @PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
+ @ResponseStatus(HttpStatus.CREATED)
+ public LeilaoResumo.Foto adicionarUrl(@PathVariable Long id, @jakarta.validation.Valid @RequestBody ImagemUrl dados) {
+  return service.adicionarUrl(id, dados.url());
+ }
+
  @GetMapping("/leiloes/{leilao}/imagens/{id}/arquivo") @PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')") public ResponseEntity<Resource> privada(@PathVariable Long leilao,@PathVariable Long id){return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).header("Cache-Control","no-store").body(service.abrirPrivada(leilao,id));}
  @GetMapping("/arquivos/{id}") public ResponseEntity<Resource> arquivo(@PathVariable Long id){return ResponseEntity.ok().contentType(MediaType.IMAGE_PNG).header("Cache-Control","public, max-age=300").header("X-Content-Type-Options","nosniff").body(service.abrir(id));}
  @GetMapping("/leiloes/{id}/imagens") @PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')") public Pagina<LeilaoResumo.Foto> listar(@PathVariable Long id,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="12") int size){return service.listar(id,page,size);}

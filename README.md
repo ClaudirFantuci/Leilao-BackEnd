@@ -47,3 +47,9 @@ As contas só são criadas no perfil `demo`. Não ative esse perfil em produçã
 ## Validação
 
 `AtividadesTests` exercita catálogo público, paginação, filtros, CRUD, validação, permissões, upload válido/falso, avaliações e invalidação de sessão. Usa H2 e e-mail simulado, sem tocar no banco real. Execute com `./mvnw test` ou Maven instalado. Nesta máquina a validação foi executada com dependências já disponíveis (Spring Boot 3.4.5/JJWT 0.11.5); o POM principal permanece em 3.5.0/0.11.2. A validação com as versões exatas e a auditoria de dependências exigem acesso aos repositórios externos.
+
+### Imagens externas e atualização de lances
+
+`POST /leiloes/{id}/imagens/url` aceita `{ "url": "https://site.example/carro.png" }`. Somente URLs HTTPS com extensão `.png`, `.jpg`, `.jpeg` ou `.webp` são aceitas. O arquivo permanece no site indicado, sem download pelo servidor. O painel também aceita upload de JPEG/PNG.
+
+`GET /ws/leiloes/{id}` abre um canal público somente de leitura. Depois de um lance confirmado na transação, os clientes do leilão recebem `{"tipo":"LANCE_ATUALIZADO","leilaoId":123}` e consultam `GET /leiloes/{id}` para exibir o maior valor e os últimos lances. Somente origens listadas em `leilao.websocket-origins` podem conectar.

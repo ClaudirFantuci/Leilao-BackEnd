@@ -43,6 +43,14 @@ public class DadosDemonstracao implements CommandLineRunner {
         return pessoas.saveAndFlush(p);
     }
 
+    private void atribuirComprador(Pessoa pessoa) {
+        var perfil=perfis.findByTipo(TipoPerfil.COMPRADOR).orElseThrow();
+        if(pessoa.getPessoaPerfil()!=null && pessoa.getPessoaPerfil().stream().anyMatch(v->v.getPerfil().getTipo()==TipoPerfil.COMPRADOR))return;
+        var vinculo=new PessoaPerfil();vinculo.setPessoa(pessoa);vinculo.setPerfil(perfil);
+        if(pessoa.getPessoaPerfil()==null)pessoa.setPessoaPerfil(new ArrayList<>());
+        pessoa.getPessoaPerfil().add(vinculo);pessoas.saveAndFlush(pessoa);
+    }
+
     @Override
     @Transactional
     public void run(String... args) {
@@ -50,6 +58,8 @@ public class DadosDemonstracao implements CommandLineRunner {
         var vendedor = conta("Garagem Horizonte · Demonstração", "vendedor@leilao.local", TipoPerfil.VENDEDOR);
         var comprador = conta("Comprador de demonstração", "comprador@leilao.local", TipoPerfil.COMPRADOR);
         var outro = conta("Marina · Demonstração", "marina@leilao.local", TipoPerfil.COMPRADOR);
+        // Migra a conta local de teste criada por versões anteriores, sem alterar credenciais.
+        pessoas.findByEmail("teste@leilao.local").ifPresent(this::atribuirComprador);
         var tipos = new ArrayList<Categoria>();
         for (String nome : List.of("Sedãs", "SUVs", "Hatches", "Picapes", "Esportivos", "Clássicos")) {
             var encontrados = categorias.findAll((r,q,c) -> c.equal(r.get("nome"),nome));

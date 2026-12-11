@@ -37,7 +37,7 @@ public class CatalogoService {
  }
  public LeilaoResumo resumo(Leilao l,boolean detalhe) {
   var maior=lances.maiorValor(l.getId(),null);
-  var fotos=l.getImagens()==null?List.<LeilaoResumo.Foto>of():l.getImagens().stream().sorted(Comparator.comparing(Imagem::getId)).map(i->new LeilaoResumo.Foto(i.getId(),"/arquivos/"+i.getId())).toList();
+  var fotos=l.getImagens()==null?List.<LeilaoResumo.Foto>of():l.getImagens().stream().sorted(Comparator.comparing(Imagem::getId)).map(i->new LeilaoResumo.Foto(i.getId(),i.getUrlExterna()==null?"/arquivos/"+i.getId():i.getUrlExterna())).toList();
   var ofertas=detalhe?lances.findTop10ByLeilaoIdOrderByDataHoraDesc(l.getId()).stream().map(v->new LeilaoResumo.Oferta(v.getId(),v.getValorLance(),v.getDataHora())).toList():List.<LeilaoResumo.Oferta>of();
   String status=l.getStatus()==StatusLeilao.ABERTO && !l.getDataHoraFim().isAfter(LocalDateTime.now())?"ENCERRADO":l.getStatus().name();
   return new LeilaoResumo(l.getId(),l.getTitulo(),l.getDescricao(),l.getDescricaoDetalhada(),status,l.getDataHoraInicio(),l.getDataHoraFim(),l.getLanceMinimo(),l.getValorIncremento(),maior==null?l.getLanceMinimo():maior,new LeilaoResumo.Referencia(l.getCategoria().getId(),l.getCategoria().getNome()),new LeilaoResumo.Referencia(l.getPublicador().getId(),l.getPublicador().getNome()),fotos,ofertas);

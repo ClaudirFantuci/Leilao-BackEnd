@@ -13,6 +13,12 @@ import com.github.ClaudirFantuci.backend.exception.BusinessException;
 @Service @RequiredArgsConstructor @Transactional(readOnly=true)
 public class PainelLeilaoService {
  private final LeilaoRepository repository;private final AuthPessoaProvider auth;
+ public Leilao buscar(Long id) {
+ var l=repository.findById(id).orElseThrow(()->new com.github.ClaudirFantuci.backend.exception.NotFoundException("Leilão não encontrado"));
+ var usuario=auth.getUsuarioAutenticado();
+ if(usuario.getAuthorities().stream().noneMatch(a->a.getAuthority().equals("ADMIN")) && !l.getPublicador().getId().equals(usuario.getId())) throw new org.springframework.security.access.AccessDeniedException("Acesso negado");
+ return l;
+ }
  public Pagina<Leilao> listar(String termo,Long categoria,StatusLeilao status,LocalDateTime inicio,LocalDateTime fim,int page,int size,String sort) {
  if(inicio!=null&&fim!=null&&fim.isBefore(inicio))throw new BusinessException("Intervalo de datas inválido");
  var usuario=auth.getUsuarioAutenticado();boolean admin=usuario.getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ADMIN"));

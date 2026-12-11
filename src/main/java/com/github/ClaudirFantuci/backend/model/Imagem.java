@@ -19,6 +19,10 @@ public class Imagem {
     @jakarta.validation.constraints.Size(max = 255)
     private String nomeImagem;
 
+    @Column(length = 2048)
+    @jakarta.validation.constraints.Size(max = 2048)
+    private String urlExterna;
+
     private LocalDateTime dataHoraCadastro;
 
     @ManyToOne

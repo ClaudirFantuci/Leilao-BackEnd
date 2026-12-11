@@ -18,6 +18,11 @@ public class LanceService {
     private final LanceRepository repository;
     private final AuthPessoaProvider autenticacao;
     private final LeilaoRepository leiloes;
+    private final org.springframework.context.ApplicationEventPublisher eventos;
+
+    public LanceService(LanceRepository repository, AuthPessoaProvider autenticacao, LeilaoRepository leiloes) {
+        this(repository, autenticacao, leiloes, evento -> {});
+    }
 
     public List<Lance> buscarTodos(Long leilao) {
         return leilao == null ? repository.findAll() : repository.findByLeilaoIdOrderByValorLanceDesc(leilao);
@@ -33,7 +38,9 @@ public class LanceService {
         dados.setPessoa(autenticacao.getUsuarioAutenticado());
         dados.setDataHora(java.time.LocalDateTime.now());
         validarLance(dados, null);
-        return repository.save(dados);
+        var salvo = repository.save(dados);
+        eventos.publishEvent(new com.github.ClaudirFantuci.backend.websocket.LanceAtualizado(salvo.getLeilao().getId()));
+        return salvo;
     }
 
     public Lance alterar(Long id, Lance dados) {
@@ -42,7 +49,9 @@ public class LanceService {
         dados.setLeilao(registro.getLeilao());
         validarLance(dados, id);
         registro.setValorLance(dados.getValorLance());
-        return repository.save(registro);
+        var salvo = repository.save(registro);
+        eventos.publishEvent(new com.github.ClaudirFantuci.backend.websocket.LanceAtualizado(salvo.getLeilao().getId()));
+        return salvo;
     }
 
     public void remover(Long id) {
@@ -50,6 +59,7 @@ public class LanceService {
         verificarDono(registro);
         validarRetirada(registro);
         repository.delete(registro);
+        eventos.publishEvent(new com.github.ClaudirFantuci.backend.websocket.LanceAtualizado(registro.getLeilao().getId()));
     }
 
     private void validarRetirada(Lance registro) {
