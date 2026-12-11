@@ -23,6 +23,7 @@ public class ContaService {
     private final PasswordEncoder encoder;
     private final com.github.ClaudirFantuci.backend.repository.PerfilRepository perfis;
     private final JavaMailSender mail;
+    private final BrevoEmailService brevo;
     private final MessageSource mensagens;
     @Value("${spring.mail.username:}") private String remetente;
 
@@ -91,7 +92,12 @@ public class ContaService {
         if (!remetente.isBlank()) mensagem.setFrom(remetente);
         mensagem.setTo(email);
         mensagem.setSubject(assunto);
-        mensagem.setText(mensagens.getMessage(template, new Object[] { codigo }, Locale.forLanguageTag("pt-BR")));
+        String texto = mensagens.getMessage(template, new Object[] { codigo }, Locale.forLanguageTag("pt-BR"));
+        if (brevo.configurado()) {
+            brevo.enviar(email, assunto, texto);
+            return;
+        }
+        mensagem.setText(texto);
         mail.send(mensagem);
     }
 }

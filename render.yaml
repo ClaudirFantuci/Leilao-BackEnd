@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: leilao-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /leiloes
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: LEILAO_WEBSOCKET_ORIGINS
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: Leilao de Carros
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_ADMIN_NAME
+        value: Administrador
+      - key: BOOTSTRAP_BUYER_EMAIL
+        sync: false
+      - key: BOOTSTRAP_BUYER_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_BUYER_NAME
+        value: Comprador
