@@ -3,7 +3,6 @@ package com.github.ClaudirFantuci.backend.service;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
 import com.github.ClaudirFantuci.backend.model.Lance;
 import com.github.ClaudirFantuci.backend.repository.LanceRepository;
 import com.github.ClaudirFantuci.backend.exception.NotFoundException;
@@ -13,15 +12,19 @@ import com.github.ClaudirFantuci.backend.repository.LeilaoRepository;
 
 @Service
 @Transactional(isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
-@RequiredArgsConstructor
 public class LanceService {
     private final LanceRepository repository;
     private final AuthPessoaProvider autenticacao;
     private final LeilaoRepository leiloes;
     private final org.springframework.context.ApplicationEventPublisher eventos;
 
-    public LanceService(LanceRepository repository, AuthPessoaProvider autenticacao, LeilaoRepository leiloes) {
-        this(repository, autenticacao, leiloes, evento -> {});
+    @org.springframework.beans.factory.annotation.Autowired
+    public LanceService(LanceRepository repository, AuthPessoaProvider autenticacao, LeilaoRepository leiloes,
+            org.springframework.context.ApplicationEventPublisher eventos) {
+        this.repository = repository;
+        this.autenticacao = autenticacao;
+        this.leiloes = leiloes;
+        this.eventos = eventos;
     }
 
     public List<Lance> buscarTodos(Long leilao) {
