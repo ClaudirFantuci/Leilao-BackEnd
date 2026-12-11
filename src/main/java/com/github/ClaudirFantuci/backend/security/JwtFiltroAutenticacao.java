@@ -37,7 +37,7 @@ public class JwtFiltroAutenticacao extends OncePerRequestFilter {
             try {
                 username = jwtService.extractUsername(token);
             } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex) {
-                response.sendError(401);
+                rejeitar(request, response);
                 return;
             }
         }
@@ -47,11 +47,11 @@ public class JwtFiltroAutenticacao extends OncePerRequestFilter {
             try {
                 userDetails = pessoaService.loadUserByUsername(username);
             } catch (org.springframework.security.core.userdetails.UsernameNotFoundException ex) {
-                response.sendError(401);
+                rejeitar(request, response);
                 return;
             }
             if (!userDetails.isEnabled()) {
-                response.sendError(401);
+                rejeitar(request, response);
                 return;
             }
             try {
@@ -62,10 +62,19 @@ public class JwtFiltroAutenticacao extends OncePerRequestFilter {
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
             } catch (io.jsonwebtoken.JwtException | IllegalArgumentException ex) {
-                response.sendError(401);
+                rejeitar(request, response);
                 return;
             }
         }
         chain.doFilter(request, response);
+    }
+
+    private void rejeitar(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+        new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().writeValue(response.getWriter(),
+                new com.github.ClaudirFantuci.backend.dto.ErrorResponse(401, "Autenticação necessária",
+                        "A sessão é inválida ou expirou", request.getRequestURI(), null));
     }
 }

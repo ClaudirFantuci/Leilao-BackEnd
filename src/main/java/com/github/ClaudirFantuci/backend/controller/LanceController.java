@@ -4,6 +4,7 @@ import java.util.List;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import com.github.ClaudirFantuci.backend.service.LanceService;
 import com.github.ClaudirFantuci.backend.model.Lance;
@@ -15,11 +16,13 @@ public class LanceController {
     private final LanceService service;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<List<Lance>> buscarTodos(@RequestParam(required = false) Long leilao) {
         return ResponseEntity.ok(service.buscarTodos(leilao));
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<Lance> buscar(@PathVariable Long id) {
         return ResponseEntity.ok(service.buscarPorId(id));
     }

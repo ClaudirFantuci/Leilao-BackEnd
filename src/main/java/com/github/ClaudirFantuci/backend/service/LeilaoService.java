@@ -26,12 +26,22 @@ public class LeilaoService {
     }
     private final AuthPessoaProvider autenticacao;
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
     public List<Leilao> buscarTodos() {
-        return repository.findAll();
+        var usuario = autenticacao.getUsuarioAutenticado();
+        if (usuario.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ADMIN"))) {
+            return repository.findAll();
+        }
+        return repository.findAll((raiz, consulta, construtor) ->
+                construtor.equal(raiz.get("publicador").get("id"), usuario.getId()));
     }
 
+    @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
     public Leilao buscarPorId(Long id) {
-        return repository.findById(id).orElseThrow(() -> new NotFoundException("Registro não encontrado"));
+        var registro = repository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Registro não encontrado"));
+        verificarDono(registro);
+        return registro;
     }
 
     @org.springframework.security.access.prepost.PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
