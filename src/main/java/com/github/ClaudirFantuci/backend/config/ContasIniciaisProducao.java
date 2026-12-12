@@ -71,9 +71,9 @@ public class ContasIniciaisProducao implements CommandLineRunner {
             return;
         }
 
-        if (senha == null || senha.length() < 12
+        if (senha == null || senha.length() < 8
                 || senha.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalStateException("A senha de " + tipo + " deve ter de 12 a 72 bytes.");
+            throw new IllegalStateException("A senha de " + tipo + " deve ter de 8 a 72 bytes.");
         }
 
         var pessoa = new Pessoa();
