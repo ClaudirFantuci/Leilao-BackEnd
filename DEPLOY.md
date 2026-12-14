@@ -7,7 +7,7 @@
 - Banco MySQL compatível no TiDB Cloud Starter, mantendo o limite de gasto em zero.
 - E-mails transacionais pela API HTTPS do Brevo.
 
-O Render Free pode suspender a API após 15 minutos sem tráfego e o primeiro acesso pode demorar cerca de um minuto. O disco da API é temporário; imagens enviadas por upload não são persistentes. Para fotos que devam permanecer, use as URLs externas de imagem já suportadas pelo sistema. O banco gratuito do Render expira em 30 dias, por isso esta configuração usa TiDB. A API do Brevo evita as portas SMTP que o Render Free bloqueia.
+O Render Free pode suspender a API após 15 minutos sem tráfego e o primeiro acesso pode demorar cerca de um minuto. O banco gratuito do Render expira em 30 dias, por isso esta configuração usa TiDB. A API do Brevo evita as portas SMTP que o Render Free bloqueia.
 
 ## 1. Banco TiDB
 
@@ -54,3 +54,10 @@ Na inicialização, a API cria as contas com senha BCrypt e os perfis `ADMIN` e 
 6. Mantenha `SPRING_PROFILES_ACTIVE=prod`. Não ative o perfil `demo` em produção.
 
 O arquivo `render.yaml` do backend gera `JWT_SECRET` automaticamente. Não compartilhe nem versiona os segredos inseridos no painel.
+
+
+## Fotos dos leilões
+
+O Hibernate cria a tabela `imagem_conteudo` no banco configurado ao iniciar a API com `ddl-auto=update`. Os uploads passam a fazer parte do backup do banco e consomem espaço no TiDB. Não é preciso configurar disco no Render. Imagens por URL continuam hospedadas na origem.
+
+Antes de substituir a versão antiga, guarde uma cópia dos PNGs do diretório `uploads` se ainda estiverem disponíveis. Na inicialização, a API importa os arquivos presentes em `leilao.upload-dir` (padrão `uploads`) cujo nome corresponde a um registro sem conteúdo. A importação preserva os originais e não duplica fotos. Se o disco temporário já tiver sido descartado, será necessário reenviar os arquivos ausentes.

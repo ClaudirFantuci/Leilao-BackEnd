@@ -29,7 +29,7 @@ Execute `.\mvnw.cmd "-Dtest=LanceServiceTests" test` para verificar as regras de
 - `/painel/leiloes`: CRUD de ADMIN e VENDEDOR; vendedores alteram somente os próprios. Anúncios com lances mantêm o bloqueio de edição/exclusão.
 - `/painel/categorias`: CRUD ADMIN. Categorias com leilões não podem ser excluídas.
 - `/pessoas`, `/perfis`: administração paginada. `POST/DELETE /pessoas/{id}/perfis/{perfil}` atribui ou retira perfis. A conta autenticada também pode consultar/editar os próprios dados em `/conta`, sem alterar perfis.
-- `POST /leiloes/{id}/imagens`: multipart, campo `arquivo`, JPEG/PNG até 5 MB e 20 megapixels, limite de 12 fotos. O arquivo é decodificado e salvo como PNG com nome aleatório. Listagem/remoção exigem ADMIN ou vendedor responsável. Fotos privadas têm rota autenticada de leitura.
+- `POST /leiloes/{id}/imagens`: multipart, campo `arquivo`, JPEG/PNG até 5 MB e 20 megapixels, limite de 12 fotos. O arquivo é decodificado e salvo como PNG em blocos de até 1 MiB na tabela `imagem_conteudo`, com nome aleatório. A exclusão da imagem remove os blocos na mesma transação. Listagem/remoção exigem ADMIN ou vendedor responsável. Fotos privadas têm rota autenticada de leitura.
 - `/feedbacks`: criação por participante de leilão encerrado, uma avaliação por autor/leilão. Autor ou ADMIN pode editar/excluir. `GET /vendedores/{id}/feedbacks` expõe notas e comentários públicos paginados.
 
 Listas usam `{ content, number, size, totalElements, totalPages }`. Erros incluem `codigo`, `erro`, `mensagem`, `caminho`, `dataHora`, `detalhes` e `campos` (`campo`, `mensagem`, `codigo` da validação). Os antigos endpoints de pessoa/perfil/associação/imagem/feedback foram desativados; use as rotas acima.
