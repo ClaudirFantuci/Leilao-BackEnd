@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.github.ClaudirFantuci.backend.service.PagamentoService;
-import com.github.ClaudirFantuci.backend.model.Pagamento;
+import com.github.ClaudirFantuci.backend.dto.*;
 
 @RestController
 @RequestMapping("/pagamento")
@@ -15,23 +15,23 @@ public class PagamentoController {
     private final PagamentoService service;
 
     @GetMapping
-    public ResponseEntity<List<Pagamento>> buscarTodos() {
-        return ResponseEntity.ok(service.buscarTodos());
+    public ResponseEntity<List<PagamentoResposta>> buscarTodos() {
+        return ResponseEntity.ok(service.buscarTodos().stream().map(PagamentoResposta::de).toList());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Pagamento> buscar(@PathVariable Long id) {
-        return ResponseEntity.ok(service.buscarPorId(id));
+    public ResponseEntity<PagamentoResposta> buscar(@PathVariable Long id) {
+        return ResponseEntity.ok(PagamentoResposta.de(service.buscarPorId(id)));
     }
 
     @PostMapping
-    public ResponseEntity<Pagamento> inserir(@Valid @RequestBody Pagamento dados) {
-        return ResponseEntity.status(201).body(service.inserir(dados));
+    public ResponseEntity<PagamentoResposta> inserir(@Valid @RequestBody PagamentoDados dados) {
+        return ResponseEntity.status(201).body(PagamentoResposta.de(service.inserir(dados.entidade())));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Pagamento> alterar(@PathVariable Long id, @Valid @RequestBody Pagamento dados) {
-        return ResponseEntity.ok(service.alterar(id, dados));
+    public ResponseEntity<PagamentoResposta> alterar(@PathVariable Long id, @Valid @RequestBody PagamentoDados dados) {
+        return ResponseEntity.ok(PagamentoResposta.de(service.alterar(id, dados.entidade())));
     }
 
     @DeleteMapping("/{id}")

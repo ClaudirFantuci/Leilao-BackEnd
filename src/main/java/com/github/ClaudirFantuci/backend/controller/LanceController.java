@@ -7,7 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import com.github.ClaudirFantuci.backend.service.LanceService;
-import com.github.ClaudirFantuci.backend.model.Lance;
+import com.github.ClaudirFantuci.backend.dto.*;
 
 @RestController
 @RequestMapping("/lance")
@@ -17,24 +17,24 @@ public class LanceController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<List<Lance>> buscarTodos(@RequestParam(required = false) Long leilao) {
-        return ResponseEntity.ok(service.buscarTodos(leilao));
+    public ResponseEntity<List<LanceResposta>> buscarTodos(@RequestParam(required = false) Long leilao) {
+        return ResponseEntity.ok(service.buscarTodos(leilao).stream().map(LanceResposta::de).toList());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAuthority('ADMIN')")
-    public ResponseEntity<Lance> buscar(@PathVariable Long id) {
-        return ResponseEntity.ok(service.buscarPorId(id));
+    public ResponseEntity<LanceResposta> buscar(@PathVariable Long id) {
+        return ResponseEntity.ok(LanceResposta.de(service.buscarPorId(id)));
     }
 
     @PostMapping
-    public ResponseEntity<Lance> inserir(@Valid @RequestBody Lance dados) {
-        return ResponseEntity.status(201).body(service.inserir(dados));
+    public ResponseEntity<LanceResposta> inserir(@Valid @RequestBody LanceDados dados) {
+        return ResponseEntity.status(201).body(LanceResposta.de(service.inserir(dados.entidade())));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Lance> alterar(@PathVariable Long id, @Valid @RequestBody Lance dados) {
-        return ResponseEntity.ok(service.alterar(id, dados));
+    public ResponseEntity<LanceResposta> alterar(@PathVariable Long id, @Valid @RequestBody LanceDados dados) {
+        return ResponseEntity.ok(LanceResposta.de(service.alterar(id, dados.entidade())));
     }
 
     @DeleteMapping("/{id}")

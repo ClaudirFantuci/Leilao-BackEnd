@@ -16,7 +16,7 @@ Em produção, configure `app.cors.allowed-origins` e `leilao.websocket-origins`
 - Cadastro, login e recuperação ficam em `/autenticacao`. O login devolve um JWT. As requisições autenticadas usam `Authorization: Bearer <token>`.
 - O vendedor cria uma categoria e anuncia o carro com período, lance inicial e incremento mínimo.
 - Outra conta pode ofertar enquanto o leilão está aberto. A API valida o valor e impede alterações no anúncio depois do primeiro lance.
-- Os recursos REST são `/categoria`, `/leilao`, `/lance`, `/imagem`, `/feedback`, `/pagamento`, `/pessoa`, `/perfil` e `/pessoa-perfil`. Pessoas, perfis, vínculos de perfil e pagamentos exigem o perfil ADMIN.
+- As rotas de gestão são `/painel/categorias`, `/painel/leiloes`, `/perfis` e `/pessoas`. Lances usam `/lance` e pagamentos administrativos usam `/pagamento`.
 - A leitura administrativa bruta de lances (`GET /lance?leilao={id}`) exige perfil ADMIN. O histórico público e filtrado está em `GET /leiloes/{id}`.
 
 Execute `.\mvnw.cmd "-Dtest=LanceServiceTests" test` para verificar as regras de lance.

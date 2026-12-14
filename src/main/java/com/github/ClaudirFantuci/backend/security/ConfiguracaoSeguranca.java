@@ -53,7 +53,7 @@ public class ConfiguracaoSeguranca {
                                 "/autenticacao/recuperar", "/autenticacao/redefinir").permitAll()
                         .requestMatchers(org.springframework.http.HttpMethod.GET,"/ws/leiloes/*","/leiloes", "/leiloes/*", "/categorias", "/arquivos/*", "/vendedores/*/feedbacks").permitAll()
                         .requestMatchers("/pessoa/**", "/perfil/**", "/pessoa-perfil/**", "/imagem/**", "/feedback/**").denyAll()
-                        .requestMatchers("/pessoa/**", "/perfil/**", "/pessoa-perfil/**", "/pagamento/**").hasAuthority("ADMIN")
+                        .requestMatchers("/pagamento", "/pagamento/**").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
                 .exceptionHandling(errors -> errors
                     .authenticationEntryPoint((req,res,ex) -> erro(req,res,401,"Autenticação necessária"))

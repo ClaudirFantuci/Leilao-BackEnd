@@ -1,6 +1,9 @@
 package com.github.ClaudirFantuci.backend.controller;
 
 import java.security.Principal;
+import com.github.ClaudirFantuci.backend.service.AutenticacaoService;
+import com.github.ClaudirFantuci.backend.dto.PessoaAutenticacaoDTO;
+import com.github.ClaudirFantuci.backend.dto.PessoaRequestDTO;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +25,13 @@ public class ContaController {
     public record Redefinicao(@NotBlank @Email @Size(max = 254) String email, @NotBlank @Size(max = 64) String codigo,
             @NotBlank @Pattern(regexp = SENHA) String senha) {}
     public record Alteracao(@NotBlank @Size(max = 72) String atual, @NotBlank @Pattern(regexp = SENHA) String senha) {}
+
+    private final AutenticacaoService loginService;
+
+    @PostMapping("/login")
+    public PessoaAutenticacaoDTO login(@Valid @RequestBody PessoaRequestDTO dados) {
+        return loginService.autenticar(dados);
+    }
 
     @PostMapping("/cadastro")
     public ResponseEntity<Void> cadastrar(@Valid @RequestBody Cadastro dados) {
