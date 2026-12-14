@@ -1,5 +1,7 @@
 package com.github.ClaudirFantuci.backend.service;
 import java.util.*;
+import com.github.ClaudirFantuci.backend.dto.*;
+import com.github.ClaudirFantuci.backend.repository.LanceRepository;
 import com.github.ClaudirFantuci.backend.dto.LeilaoResumo.Referencia;
 import com.github.ClaudirFantuci.backend.repository.PessoaRepository;
 import java.time.LocalDateTime;
@@ -16,6 +18,19 @@ import com.github.ClaudirFantuci.backend.exception.BusinessException;
 public class PainelLeilaoService {
  private final LeilaoRepository repository;private final AuthPessoaProvider auth;
  private final PessoaRepository pessoas;
+ private final LanceRepository lances;
+
+ public GestaoLeilao gestao(Long id, int page, int size) {
+     var leilao = buscar(id);
+     var maior = lances.findFirstByLeilaoIdOrderByValorLanceDescIdAsc(id)
+             .map(LanceResposta::de).orElse(null);
+     var pagina = Paginacao.criar(page, size, "dataHora,desc", Set.of("dataHora"));
+     var historico = lances.findByLeilaoId(id, pagina).map(LanceResposta::de);
+     var pagamento = leilao.getPagamento();
+     return new GestaoLeilao(LeilaoResposta.de(leilao), maior, Pagina.of(historico),
+             pagamento == null ? null : PagamentoResposta.de(pagamento));
+ }
+
  public Pagina<Referencia> vendedores(int page) {
      return Pagina.of(pessoas.vendedoresAtivos(Paginacao.criar(page,100,"nome,asc",Set.of("nome")))
              .map(p -> new Referencia(p.getId(),p.getNome())));

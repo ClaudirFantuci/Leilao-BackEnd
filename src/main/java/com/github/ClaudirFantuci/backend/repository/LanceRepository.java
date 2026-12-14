@@ -7,6 +7,7 @@ import com.github.ClaudirFantuci.backend.model.Lance;
 public interface LanceRepository extends JpaRepository<Lance, Long> {
     java.util.List<Lance> findByLeilaoIdOrderByValorLanceDesc(Long leilao);
     java.util.List<Lance> findTop10ByLeilaoIdOrderByDataHoraDesc(Long leilao);
+    org.springframework.data.domain.Page<Lance> findByLeilaoId(Long leilaoId, org.springframework.data.domain.Pageable pagina);
     boolean existsByLeilaoId(Long leilao);
     boolean existsByLeilaoIdAndPessoaId(Long leilao,Long pessoa);
 

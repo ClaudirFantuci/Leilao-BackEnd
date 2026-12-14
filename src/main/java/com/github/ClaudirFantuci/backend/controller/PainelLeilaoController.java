@@ -12,6 +12,11 @@ import com.github.ClaudirFantuci.backend.enums.StatusLeilao;
 @RestController @RequestMapping("/painel/leiloes") @RequiredArgsConstructor @PreAuthorize("hasAnyAuthority('ADMIN','VENDEDOR')")
 public class PainelLeilaoController {
  private final PainelLeilaoService consulta;private final LeilaoService service;
+ @GetMapping("/{id}/gestao")
+ public GestaoLeilao gestao(@PathVariable Long id, @RequestParam(defaultValue="0") int page,
+         @RequestParam(defaultValue="10") int size) {
+     return consulta.gestao(id, page, size);
+ }
  @GetMapping("/{id}") public LeilaoResposta buscar(@PathVariable Long id){return LeilaoResposta.de(consulta.buscar(id));}
  @GetMapping public Pagina<LeilaoResposta> listar(@RequestParam(defaultValue="") String termo,@RequestParam(required=false) Long categoria,@RequestParam(required=false) StatusLeilao status,@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME) LocalDateTime inicio,@RequestParam(required=false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME) LocalDateTime fim,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="12") int size,@RequestParam(defaultValue="id,desc") String sort){return consulta.listar(termo,categoria,status,inicio,fim,page,size,sort).map(LeilaoResposta::de);}
  @PostMapping @ResponseStatus(org.springframework.http.HttpStatus.CREATED) public LeilaoResposta criar(@Valid @RequestBody LeilaoDados dados, @RequestParam(required=false) Long vendedorId){

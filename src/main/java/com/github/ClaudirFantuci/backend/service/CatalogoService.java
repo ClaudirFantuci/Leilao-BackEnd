@@ -58,7 +58,7 @@ public class CatalogoService {
    String nome = primeiro.getPessoa().getNome().strip().split("\\s+", 2)[0];
    vencedor = new LeilaoResumo.Vencedor(primeiro.getId(), nome);
   }
-  return new LeilaoResumo(l.getId(),l.getTitulo(),l.getDescricao(),l.getDescricaoDetalhada(),status,l.getDataHoraInicio(),l.getDataHoraFim(),l.getLanceMinimo(),l.getValorIncremento(),maior==null?l.getLanceMinimo():maior,new LeilaoResumo.Referencia(l.getCategoria().getId(),l.getCategoria().getNome()),new LeilaoResumo.Referencia(l.getPublicador().getId(),l.getPublicador().getNome()),fotos,ofertas,vencedor);
+  return new LeilaoResumo(l.getId(),l.getTitulo(),l.getDescricao(),l.getDescricaoDetalhada(),status,l.getDataHoraInicio(),l.getDataHoraFim(),l.getLanceMinimo(),l.getValorIncremento(),maior==null?l.getLanceMinimo():maior,primeiro!=null,new LeilaoResumo.Referencia(l.getCategoria().getId(),l.getCategoria().getNome()),new LeilaoResumo.Referencia(l.getPublicador().getId(),l.getPublicador().getNome()),fotos,ofertas,vencedor);
  }
  public Pagina<LeilaoResumo.Referencia> categorias(String termo,int page,int size,String sort) {
   Specification<Categoria> filtro=(r,q,c)->c.like(c.lower(r.get("nome")),"%"+termo.toLowerCase(Locale.ROOT)+"%");
