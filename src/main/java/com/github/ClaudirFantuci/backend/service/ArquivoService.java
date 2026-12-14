@@ -25,12 +25,24 @@ public class ArquivoService {
  public Pagina<LeilaoResumo.Foto> listar(Long leilao,int page,int size){dono(leilao);return Pagina.of(imagens.findAll((r,q,c)->c.equal(r.get("leilao").get("id"),leilao),Paginacao.criar(page,size,"id,asc",Set.of("id"))).map(i->new LeilaoResumo.Foto(i.getId(),i.getUrlExterna()==null?"/arquivos/"+i.getId():i.getUrlExterna())));}
  public LeilaoResumo.Foto enviar(Long id,MultipartFile arquivo) throws IOException {
   var l=dono(id);
-  if(arquivo.isEmpty()||arquivo.getSize()>5*1024*1024||!Set.of("image/jpeg","image/png").contains(Objects.toString(arquivo.getContentType(),"")))throw new BusinessException("Envie uma imagem JPEG ou PNG de até 5 MB");
   if(imagens.count((r,q,c)->c.equal(r.get("leilao").get("id"),id))>=12)throw new BusinessException("Limite de 12 imagens por leilão");
   var imagem = new Imagem();
   imagem.setLeilao(l);
   imagem.setNomeImagem(UUID.randomUUID() + ".png");
   imagem.setDataHoraCadastro(java.time.LocalDateTime.now());
+  processar(imagem, arquivo);
+  imagens.saveAndFlush(imagem);
+  return new LeilaoResumo.Foto(imagem.getId(), "/arquivos/" + imagem.getId());
+ }
+ public void restaurar(Long leilao, Long id, MultipartFile arquivo) {
+  var imagem = buscarDoLeilao(leilao, id);
+  if (imagem.getUrlExterna() != null || imagem.possuiConteudo() || arquivoAntigo(imagem) != null)
+   throw new BusinessException("Apenas arquivos ausentes podem ser restaurados");
+  processar(imagem, arquivo);
+ }
+
+ private void processar(Imagem imagem, MultipartFile arquivo) {
+  if(arquivo.isEmpty()||arquivo.getSize()>5*1024*1024||!Set.of("image/jpeg","image/png").contains(Objects.toString(arquivo.getContentType(),"")))throw new BusinessException("Envie uma imagem JPEG ou PNG de até 5 MB");
   try (var origem = arquivo.getInputStream();
        var input = ImageIO.createImageInputStream(origem)) {
    var readers = ImageIO.getImageReaders(input);
@@ -54,8 +66,6 @@ public class ArquivoService {
   } catch (IOException | RuntimeException e) {
    throw new BusinessException("Não foi possível processar a imagem");
   }
-  imagens.saveAndFlush(imagem);
-  return new LeilaoResumo.Foto(imagem.getId(), "/arquivos/" + imagem.getId());
  }
  public LeilaoResumo.Foto adicionarUrl(Long id, String endereco) {
   var leilao = dono(id);
