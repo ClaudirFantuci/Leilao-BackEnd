@@ -27,16 +27,35 @@ public class ArquivoService {
   var l=dono(id);
   if(arquivo.isEmpty()||arquivo.getSize()>5*1024*1024||!Set.of("image/jpeg","image/png").contains(Objects.toString(arquivo.getContentType(),"")))throw new BusinessException("Envie uma imagem JPEG ou PNG de até 5 MB");
   if(imagens.count((r,q,c)->c.equal(r.get("leilao").get("id"),id))>=12)throw new BusinessException("Limite de 12 imagens por leilão");
-  Files.createDirectories(raiz());Path destino=raiz().resolve(UUID.randomUUID()+".png");
-  try(var input=ImageIO.createImageInputStream(arquivo.getInputStream())) {
-   var readers=ImageIO.getImageReaders(input);if(!readers.hasNext())throw new BusinessException("Arquivo de imagem inválido");var reader=readers.next();
-   try {reader.setInput(input);String formato=reader.getFormatName();if(!formato.equalsIgnoreCase("PNG")&&!formato.equalsIgnoreCase("JPEG"))throw new BusinessException("Formato de imagem não permitido");
-    if((long)reader.getWidth(0)*reader.getHeight(0)>20_000_000)throw new BusinessException("A imagem excede 20 megapixels");
-    var imagem=reader.read(0);ImageIO.write(imagem,"png",destino.toFile());
-   } finally {reader.dispose();}
-  } catch(IOException|RuntimeException e){Files.deleteIfExists(destino);if(e instanceof BusinessException)throw e;throw new BusinessException("Não foi possível processar a imagem");}
-  TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){@Override public void afterCompletion(int status){if(status!=STATUS_COMMITTED)apagar(destino);}});
-  var i=new Imagem();i.setLeilao(l);i.setNomeImagem(destino.getFileName().toString());i.setDataHoraCadastro(java.time.LocalDateTime.now());imagens.saveAndFlush(i);return new LeilaoResumo.Foto(i.getId(),i.getUrlExterna()==null?"/arquivos/"+i.getId():i.getUrlExterna());
+  var imagem = new Imagem();
+  imagem.setLeilao(l);
+  imagem.setNomeImagem(UUID.randomUUID() + ".png");
+  imagem.setDataHoraCadastro(java.time.LocalDateTime.now());
+  try (var origem = arquivo.getInputStream();
+       var input = ImageIO.createImageInputStream(origem)) {
+   var readers = ImageIO.getImageReaders(input);
+   if (!readers.hasNext()) throw new BusinessException("Arquivo de imagem inválido");
+   var reader = readers.next();
+   try {
+    reader.setInput(input);
+    String formato = reader.getFormatName();
+    if (!formato.equalsIgnoreCase("PNG") && !formato.equalsIgnoreCase("JPEG"))
+     throw new BusinessException("Formato de imagem não permitido");
+    if ((long) reader.getWidth(0) * reader.getHeight(0) > 20_000_000)
+     throw new BusinessException("A imagem excede 20 megapixels");
+    var png = new ByteArrayOutputStream();
+    if (!ImageIO.write(reader.read(0), "png", png)) throw new IOException("PNG indisponível");
+    imagem.armazenar(png.toByteArray());
+   } finally {
+    reader.dispose();
+   }
+  } catch (BusinessException e) {
+   throw e;
+  } catch (IOException | RuntimeException e) {
+   throw new BusinessException("Não foi possível processar a imagem");
+  }
+  imagens.saveAndFlush(imagem);
+  return new LeilaoResumo.Foto(imagem.getId(), "/arquivos/" + imagem.getId());
  }
  public LeilaoResumo.Foto adicionarUrl(Long id, String endereco) {
   var leilao = dono(id);
@@ -63,9 +82,53 @@ public class ArquivoService {
   imagens.saveAndFlush(imagem);
   return new LeilaoResumo.Foto(imagem.getId(), url);
  }
- private void apagar(Path p){try{Files.deleteIfExists(p);}catch(IOException e){org.slf4j.LoggerFactory.getLogger(getClass()).warn("Falha ao remover arquivo de imagem");}}
- public void remover(Long leilao,Long id){dono(leilao);var i=imagens.findById(id).orElseThrow(()->new NotFoundException("Imagem não encontrada"));if(!i.getLeilao().getId().equals(leilao))throw new NotFoundException("Imagem não encontrada");Path caminho=i.getUrlExterna()==null?caminho(i):null;imagens.delete(i);if(caminho!=null)TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization(){@Override public void afterCommit(){apagar(caminho);}});}
- private Path caminho(Imagem i){if(!i.getNomeImagem().matches("[a-f0-9-]{36}\\.png"))throw new NotFoundException("Imagem não disponível");return raiz().resolve(i.getNomeImagem()).normalize();}
- public Resource abrirPrivada(Long leilao,Long id){dono(leilao);var i=imagens.findById(id).orElseThrow(()->new NotFoundException("Imagem não encontrada"));if(!i.getLeilao().getId().equals(leilao))throw new NotFoundException("Imagem não encontrada");Path p=caminho(i);if(!Files.isRegularFile(p))throw new NotFoundException("Imagem não encontrada");return new FileSystemResource(p);}
- @Transactional(readOnly=true) public Resource abrir(Long id){var i=imagens.findById(id).orElseThrow(()->new NotFoundException("Imagem não encontrada"));var status=i.getLeilao().getStatus().name();if(!Set.of("ABERTO","ENCERRADO").contains(status))throw new NotFoundException("Imagem não disponível");Path p=caminho(i);if(!Files.isRegularFile(p))throw new NotFoundException("Imagem não encontrada");return new FileSystemResource(p);}
+ private Imagem buscar(Long id) {
+  return imagens.findById(id).orElseThrow(() -> new NotFoundException("Imagem não encontrada"));
+ }
+
+ private Imagem buscarDoLeilao(Long leilao, Long id) {
+  dono(leilao);
+  var imagem = buscar(id);
+  if (!imagem.getLeilao().getId().equals(leilao)) throw new NotFoundException("Imagem não encontrada");
+  return imagem;
+ }
+
+ private Path arquivoAntigo(Imagem imagem) {
+  if (imagem.getUrlExterna() != null || !imagem.getNomeImagem().matches("[a-f0-9-]{36}\\.png")) return null;
+  Path arquivo = raiz().resolve(imagem.getNomeImagem());
+  return Files.isRegularFile(arquivo, LinkOption.NOFOLLOW_LINKS) ? arquivo : null;
+ }
+
+ public void remover(Long leilao, Long id) {
+  var imagem = buscarDoLeilao(leilao, id);
+  var antigo = arquivoAntigo(imagem);
+  imagens.delete(imagem);
+  if (antigo != null) {
+   TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+    @Override public void afterCommit() {
+     try { Files.deleteIfExists(antigo); }
+     catch (IOException e) { org.slf4j.LoggerFactory.getLogger(ArquivoService.class).warn("Falha ao excluir PNG antigo {}", id); }
+    }
+   });
+  }
+ }
+
+ private Resource conteudo(Imagem imagem) {
+  if (imagem.possuiConteudo()) return new ByteArrayResource(imagem.lerConteudo());
+  var antigo = arquivoAntigo(imagem);
+  if (antigo == null) throw new NotFoundException("Imagem não encontrada");
+  return new FileSystemResource(antigo);
+ }
+
+ public Resource abrirPrivada(Long leilao, Long id) {
+  return conteudo(buscarDoLeilao(leilao, id));
+ }
+
+ @Transactional(readOnly = true)
+ public Resource abrir(Long id) {
+  var imagem = buscar(id);
+  var status = imagem.getLeilao().getStatus().name();
+  if (!Set.of("ABERTO", "ENCERRADO").contains(status)) throw new NotFoundException("Imagem não disponível");
+  return conteudo(imagem);
+ }
 }
